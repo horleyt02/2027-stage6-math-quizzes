@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Logarithmic Asymptotes &amp; Transformations</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .graph-svg text {
+            user-select: none;
+        }
+        .math-serif {
+            font-family: 'Times New Roman', Times, serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-drafting-compass text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-3 text-gray-800 font-medium">
+                    What is the equation of the asymptote for the following?
+                </p>
+
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6 text-center text-2xl">
+                    \[ y = 3\log_4(x - 2) + 5 \]
+                </div>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( x = -2 \)</span>
+                    </button>
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( x = 2 \)</span>
+                    </button>
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( x = 3 \)</span>
+                    </button>
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( x = 5 \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Domain Restriction of a Logarithm -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Recall the Domain Restriction of a Logarithm</p>
+                        <p class="text-gray-700 text-sm">A logarithmic function \( \log_b(\text{argument}) \) is only defined when its <strong>argument is strictly positive</strong> (\( > 0 \)). Its <strong>vertical asymptote</strong> sits right on the boundary where the argument equals zero:</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-center font-medium overflow-x-auto space-y-1.5">
+                            <div class="text-sm text-gray-600">Parent function \( y = \log_4 x \): &nbsp; Domain \( x > 0 \), &nbsp; Vertical asymptote \( x = 0 \)</div>
+                            <div class="text-blue-900 font-bold border-t pt-2">For \( y = 3\log_4(x - 2) + 5 \), the argument is \( (x - 2) \).</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Set the Argument to Zero & Check Other Parameters -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Set the Argument Equal to Zero (Separate the Transformations)</p>
+                        <p class="text-gray-700 text-sm mb-2">Set \( x - 2 = 0 \) to find the boundary of the domain \( x - 2 > 0 \). Only the <strong>horizontal translation</strong> shifts a vertical line — vertical dilations and vertical shifts leave it unchanged:</p>
+                        
+                        <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 text-center text-xs my-2">
+                            <div class="bg-gray-100 border border-gray-200 rounded-lg p-2.5">
+                                <div class="font-bold uppercase tracking-wider text-gray-500 mb-0.5">Factor \( 3 \)</div>
+                                <div class="font-semibold text-gray-700">Vertical dilation</div>
+                                <div class="text-gray-500 mt-0.5">Does not shift \( x \)</div>
+                            </div>
+                            <div class="bg-emerald-50 border border-emerald-300 rounded-lg p-2.5 shadow-sm">
+                                <div class="font-bold uppercase tracking-wider text-emerald-700 mb-0.5"><i class="fas fa-arrows-left-right mr-1"></i>\( (x - 2) \)</div>
+                                <div class="font-bold text-emerald-900">Shift right \( 2 \)</div>
+                                <div class="text-emerald-700 mt-0.5">\( x = 0 \to x = 2 \)</div>
+                            </div>
+                            <div class="bg-gray-100 border border-gray-200 rounded-lg p-2.5">
+                                <div class="font-bold uppercase tracking-wider text-gray-500 mb-0.5">Constant \( +5 \)</div>
+                                <div class="font-semibold text-gray-700">Shift up \( 5 \)</div>
+                                <div class="text-gray-500 mt-0.5">Does not shift \( x \)</div>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 mt-2 shadow-sm font-medium overflow-x-auto text-center">
+                            <div class="text-green-700 font-bold text-lg">\[ x - 2 = 0 \implies x = 2 \]</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Coordinate Graph Comparing Parent & Transformed Logarithm -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Visualise the Shift from \( y = \log_4 x \) to \( y = 3\log_4(x - 2) + 5 \)</p>
+                        <p class="text-gray-700 text-sm mb-3">Shifting right by \( 2 \) units moves the vertical asymptote from \( x = 0 \) to <strong>\( x = 2 \)</strong>, while the parent anchor point \( (1, 0) \) maps to \( (1 + 2, \; 3(0) + 5) = (3, 5) \):</p>
+                        
+                        <!-- Inline SVG Comparison Graph -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                            <div id="log-asymptote-graph" class="w-full max-w-[355px]"></div>
+                            <div class="flex flex-wrap justify-center gap-4 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 border-t-2 border-dashed border-blue-500 inline-block mr-1.5"></span>Parent \( y = \log_4 x \)
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-emerald-600 inline-block mr-1.5"></span>\( y = 3\log_4(x - 2) + 5 \)
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 border-t-2 border-dashed border-rose-500 inline-block mr-1.5"></span>Asymptote \( x = 2 \)
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, the equation of the asymptote is \( x = 2 \) (Option B).</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore the different options to uncover common sign, dilation, and vertical-shift traps with logarithmic asymptotes.</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Builds a crisp inline SVG coordinate graph comparing the parent logarithm
+         * y = log_4(x) (asymptote x = 0, anchor (1, 0)) with the transformed curve
+         * y = 3 log_4(x - 2) + 5 (vertical asymptote x = 2, anchor (3, 5)),
+         * highlighting the horizontal shift right by 2 units.
+         */
+        function createLogAsymptoteSVG() {
+            const w = 355;
+            const h = 245;
+            const padL = 36;
+            const padR = 20;
+            const padT = 18;
+            const padB = 26;
+
+            // Coordinate window: x in [-1.2, 8.2], y in [-3.2, 9.5]
+            const xMin = -1.2, xMax = 8.2;
+            const yMin = -3.2, yMax = 9.5;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+            const toY = (y) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+            const ox = toX(0);
+            const oy = toY(0);
+            const xAsym2 = toX(2);
+
+            const log4 = (val) => Math.log(val) / Math.log(4);
+
+            // Sample parent curve y = log_4(x) from y = -2.7 (x = 4^-2.7 ≈ 0.0237) to x = 7.9
+            const parentPts = [];
+            const xStartParent = Math.pow(4, -2.7);
+            const steps = 130;
+            for (let i = 0; i <= steps; i++) {
+                // Concentrating points near asymptote for crisp vertical plunge
+                const t = Math.pow(i / steps, 2.2);
+                const x = xStartParent + (7.9 - xStartParent) * t;
+                const y = log4(x);
+                parentPts.push(`${toX(x).toFixed(2)},${toY(y).toFixed(2)}`);
+            }
+            const parentPath = `M ${parentPts.join(' L ')}`;
+
+            // Sample transformed curve y = 3 log_4(x - 2) + 5 from y = -2.7 (x = 2 + 4^((-2.7 - 5)/3) ≈ 2.0285) to x = 7.9
+            const transPts = [];
+            const xStartTrans = 2 + Math.pow(4, (-2.7 - 5) / 3);
+            for (let i = 0; i <= steps; i++) {
+                const t = Math.pow(i / steps, 2.4);
+                const x = xStartTrans + (7.9 - xStartTrans) * t;
+                const y = 3 * log4(x - 2) + 5;
+                transPts.push(`${toX(x).toFixed(2)},${toY(y).toFixed(2)}`);
+            }
+            const transPath = `M ${transPts.join(' L ')}`;
+
+            // Light background grid & ticks
+            let gridSVG = '';
+            for (let xv = 1; xv <= 7; xv++) {
+                const px = toX(xv);
+                gridSVG += `<line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${h - padB}" stroke="#f1f5f9" stroke-width="1"/>`;
+                if (xv === 1 || xv === 2 || xv === 3 || xv === 6) {
+                    const isAsym = (xv === 2);
+                    gridSVG += `
+                        <line x1="${px.toFixed(1)}" y1="${(oy - 3).toFixed(1)}" x2="${px.toFixed(1)}" y2="${(oy + 3).toFixed(1)}" stroke="${isAsym ? '#e11d48' : '#475569'}" stroke-width="1.2"/>
+                        <text x="${px.toFixed(1)}" y="${(oy + 14).toFixed(1)}" font-size="${isAsym ? '10.5' : '9.2'}" font-weight="${isAsym ? '800' : '600'}" text-anchor="middle" fill="${isAsym ? '#be123c' : '#64748b'}">${xv}</text>
+                    `;
+                }
+            }
+
+            const yTicks = [-2, 2, 5, 8];
+            yTicks.forEach(yv => {
+                const py = toY(yv);
+                const isFive = (yv === 5);
+                gridSVG += `
+                    <line x1="${padL}" y1="${py.toFixed(1)}" x2="${w - padR}" y2="${py.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>
+                    <line x1="${(ox - 3).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(ox + 3).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#475569" stroke-width="1.1"/>
+                    <text x="${(ox - 7).toFixed(1)}" y="${(py + 3.3).toFixed(1)}" font-size="9.2" font-weight="${isFive ? '700' : '600'}" text-anchor="end" fill="${isFive ? '#065f46' : '#64748b'}">${yv}</text>
+                `;
+            });
+
+            const p10 = { x: toX(1), y: toY(0) };
+            const p35 = { x: toX(3), y: toY(5) };
+            const shiftY = toY(7.4);
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="graph-svg w-full h-auto block" role="img" aria-label="Coordinate graph comparing parent y = log base 4 of x (asymptote x = 0) with y = 3 log base 4 of (x - 2) + 5 (vertical asymptote x = 2 and anchor point (3, 5))">
+                    <defs>
+                        <marker id="shift-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#e11d48"/>
+                        </marker>
+                    </defs>
+
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                    <!-- Soft shaded forbidden domain region (x <= 2) -->
+                    <rect x="${padL}" y="${padT}" width="${(xAsym2 - padL).toFixed(1)}" height="${plotH}" fill="#fff1f2" fill-opacity="0.45"/>
+
+                    ${gridSVG}
+
+                    <!-- Axes -->
+                    <line x1="${padL - 4}" y1="${oy.toFixed(1)}" x2="${w - padR + 4}" y2="${oy.toFixed(1)}" stroke="#334155" stroke-width="1.25"/>
+                    <polygon points="${w - padR + 10},${oy.toFixed(1)} ${w - padR + 3},${(oy - 3.3).toFixed(1)} ${w - padR + 3},${(oy + 3.3).toFixed(1)}" fill="#334155"/>
+                    <text x="${w - padR + 7}" y="${(oy + 14).toFixed(1)}" font-size="11.5" font-style="italic" class="math-serif" text-anchor="middle" fill="#334155">x</text>
+
+                    <!-- Y-axis (also parent asymptote x = 0) -->
+                    <line x1="${ox.toFixed(1)}" y1="${h - padB + 4}" x2="${ox.toFixed(1)}" y2="${padT - 2}" stroke="#334155" stroke-width="1.25"/>
+                    <polygon points="${ox.toFixed(1)},${padT - 8} ${(ox - 3.3).toFixed(1)},${padT - 1} ${(ox + 3.3).toFixed(1)},${padT - 1}" fill="#334155"/>
+                    <text x="${(ox - 10).toFixed(1)}" y="${padT + 1}" font-size="11.5" font-style="italic" class="math-serif" text-anchor="middle" fill="#334155">y</text>
+                    <text x="${(ox - 7).toFixed(1)}" y="${(oy + 13).toFixed(1)}" font-size="9" font-weight="600" text-anchor="end" fill="#64748b">0</text>
+
+                    <!-- Vertical Asymptote x = 2 (highlighted rose dashed line) -->
+                    <line x1="${xAsym2.toFixed(1)}" y1="${padT}" x2="${xAsym2.toFixed(1)}" y2="${h - padB + 2}" stroke="#e11d48" stroke-width="2.1" stroke-dasharray="5,3.5"/>
+
+                    <!-- Horizontal Shift Arrow from x = 0 to x = 2 -->
+                    <line x1="${(ox + 3).toFixed(1)}" y1="${shiftY.toFixed(1)}" x2="${(xAsym2 - 5).toFixed(1)}" y2="${shiftY.toFixed(1)}" stroke="#e11d48" stroke-width="1.8" marker-end="url(#shift-arrow)"/>
+                    <rect x="${((ox + xAsym2) / 2 - 22).toFixed(1)}" y="${(shiftY - 20).toFixed(1)}" width="44" height="16" rx="8" fill="#ffe4e6" stroke="#fb7185" stroke-width="1"/>
+                    <text x="${((ox + xAsym2) / 2).toFixed(1)}" y="${(shiftY - 9).toFixed(1)}" font-size="8.8" font-weight="800" text-anchor="middle" fill="#9f1239">+2 right</text>
+
+                    <!-- Asymptote Callout Badge -->
+                    <rect x="${(xAsym2 + 6).toFixed(1)}" y="${(toY(-2.4) - 10).toFixed(1)}" width="92" height="19" rx="9" fill="#ffe4e6" stroke="#e11d48" stroke-width="1.1"/>
+                    <text x="${(xAsym2 + 52).toFixed(1)}" y="${(toY(-2.4) + 2.5).toFixed(1)}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#9f1239">Asymptote: x = 2</text>
+
+                    <!-- Parent Curve y = log_4(x) (dashed blue) -->
+                    <path d="${parentPath}" fill="none" stroke="#3b82f6" stroke-width="1.9" stroke-dasharray="5,3.5" stroke-linecap="round"/>
+                    <text x="${(toX(6.4)).toFixed(1)}" y="${(toY(1.35) + 14).toFixed(1)}" font-size="9.5" font-weight="700" text-anchor="middle" fill="#2563eb">y = log₄(x)</text>
+
+                    <!-- Transformed Curve y = 3 log_4(x - 2) + 5 (solid emerald) -->
+                    <path d="${transPath}" fill="none" stroke="#059669" stroke-width="2.5" stroke-linecap="round"/>
+                    <text x="${(toX(5.75)).toFixed(1)}" y="${(toY(8.1) - 7).toFixed(1)}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#065f46">y = 3 log₄(x − 2) + 5</text>
+
+                    <!-- Parent Anchor Point (1, 0) -->
+                    <circle cx="${p10.x.toFixed(1)}" cy="${p10.y.toFixed(1)}" r="3.8" fill="#3b82f6" stroke="#ffffff" stroke-width="1.3"/>
+                    <text x="${(p10.x + 16).toFixed(1)}" y="${(p10.y - 6).toFixed(1)}" font-size="8.8" font-weight="700" text-anchor="middle" fill="#1d4ed8">(1, 0)</text>
+
+                    <!-- Dotted guide lines to Transformed Anchor Point (3, 5) -->
+                    <line x1="${ox.toFixed(1)}" y1="${p35.y.toFixed(1)}" x2="${p35.x.toFixed(1)}" y2="${p35.y.toFixed(1)}" stroke="#6ee7b7" stroke-width="1.2" stroke-dasharray="2.5,2"/>
+                    <line x1="${p35.x.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${p35.x.toFixed(1)}" y2="${p35.y.toFixed(1)}" stroke="#6ee7b7" stroke-width="1.2" stroke-dasharray="2.5,2"/>
+
+                    <!-- Transformed Anchor Point (3, 5) -->
+                    <circle cx="${p35.x.toFixed(1)}" cy="${p35.y.toFixed(1)}" r="4.6" fill="#10b981" stroke="#ffffff" stroke-width="1.6"/>
+                    <rect x="${(p35.x + 7).toFixed(1)}" y="${(p35.y - 9).toFixed(1)}" width="68" height="18" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+                    <text x="${(p35.x + 41).toFixed(1)}" y="${(p35.y + 3).toFixed(1)}" font-size="9" font-weight="800" text-anchor="middle" fill="#065f46">Anchor (3, 5)</text>
+                </svg>
+            `;
+        }
+
+        // Inject the coordinate comparison graph into Step 3
+        document.getElementById('log-asymptote-graph').innerHTML = createLogAsymptoteSVG();
+
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">You looked at the right part of the equation — the horizontal translation inside \\( (x - 2) \\) — but you read the <strong>\\( -2 \\)</strong> directly instead of setting the argument equal to zero.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Reversing the Horizontal Translation Sign</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Replacing \\( x \\) with \\( (x - 2) \\) shifts the graph <strong>right</strong> by \\( 2 \\) units (not left!). Look at what happens if you test \\( x = 0 \\) (which would be to the right of \\( x = -2 \\)):</p>
+                            <div class="text-center font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\text{At } x = 0: \\quad 3\\log_4(0 - 2) + 5 = 3\\log_4(-2) + 5 \\quad (\\text{Undefined!}) \\]
+                            </div>
+                            <p>To avoid sign slips, always set the <strong>inside of the logarithm equal to zero</strong> and solve for \\( x \\):</p>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ x - 2 = 0 \\implies x = 2 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Foolproof Habit:</strong> Never guess the sign of a horizontal shift by eye — write \\( \\text{argument} = 0 \\) and solve! (Notice \\( x = -2 \\) is the asymptote of \\( y = 3\\log_4(x + 2) + 5 \\).)
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You recognised that a logarithmic function's vertical asymptote occurs where its argument equals zero, and ignored the vertical stretch (\\( 3 \\)) and vertical shift (\\( +5 \\)):</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-base space-y-2">
+                            <div>\\[ \\text{Domain: } x - 2 > 0 \\implies x > 2 \\]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\\[ \\text{Vertical Asymptote: } x = 2 \\]</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, C, and D on the left to review the classic horizontal-sign, dilation, and vertical-shift traps, or walk through the solution steps to view the transformation graph.
+                        </p>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: false,
+                title: 'If you chose C...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">Choosing \\( x = 3 \\) usually comes from confusing the <strong>vertical dilation factor (\\( 3 \\))</strong> or the <strong>anchor point</strong> with the asymptote.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Confusing the Dilation Factor \\( 3 \\) (or Anchor Point) with the Asymptote</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <ul class="list-disc list-inside space-y-1.5">
+                                <li><strong>Vertical dilation (\\( 3 \\)):</strong> The \\( 3 \\) in front of \\( \\log_4(x - 2) \\) stretches \\( y \\)-values vertically by a factor of \\( 3 \\) — it does not shift the vertical asymptote at all.</li>
+                                <li><strong>Anchor point at \\( x = 3 \\):</strong> Substituting \\( x = 3 \\) makes the argument equal \\( 1 \\), giving a point on the graph:</li>
+                            </ul>
+                            <div class="text-center text-xs xs:text-base font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[\\text{At } x = 3:\\quad y = 3\\log_4(3 - 2) + 5 = 3\\log_4(1) + 5 = 3(0) + 5 = 5 \\]
+                            </div>
+                            <p>Because \\( (3, 5) \\) is a defined point on the graph, \\( x = 3 \\) cannot be the asymptote. The asymptote is where the argument hits <strong>zero</strong>: \\( x - 2 = 0 \\implies x = 2 \\).</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Key Distinction:</strong> Setting \\( \\text{argument} = 1 \\) gives the <em>anchor point</em> \\( (3, 5) \\); setting \\( \\text{argument} = 0 \\) gives the <em>vertical asymptote</em> \\( x = 2 \\)!
+                        </div>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">It looks like you picked the <strong>vertical translation (\\( +5 \\))</strong> at the end of the equation — mixing up how vertical shifts affect exponential vs. logarithmic asymptotes!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Using the Vertical Shift \\( +5 \\) for a Vertical Asymptote</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Compare exponential and logarithmic functions:</p>
+                            <ul class="list-disc list-inside space-y-1.5">
+                                <li>An <strong>exponential</strong> function like \\( y = 3(4^{x - 2}) + 5 \\) has a <em>horizontal</em> asymptote controlled by the vertical shift: \\( y = 5 \\).</li>
+                                <li>A <strong>logarithmic</strong> function \\( y = 3\\log_4(x - 2) + 5 \\) has a <em>vertical</em> asymptote controlled solely by the horizontal shift inside the brackets:</li>
+                            </ul>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ x - 2 = 0 \\implies x = 2 \\]
+                            </div>
+                            <p>Shifting a vertical line \\( x = 2 \\) up by \\( 5 \\) units slides it along itself — its equation stays \\( x = 2 \\)!</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Memory Hook:</strong> <em>Exponential</em> \\( \\to \\) Horizontal asymptote (\\( y = k \\)); <em>Logarithmic</em> \\( \\to \\) Vertical asymptote (\\( \\text{argument} = 0 \\))
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    b.querySelector('span.absolute').classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    b.querySelector('span.absolute').classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('span.absolute');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

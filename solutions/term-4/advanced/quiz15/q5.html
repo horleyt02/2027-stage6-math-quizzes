@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Properties of Odd Functions</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .graph-svg text {
+            user-select: none;
+        }
+        .math-serif {
+            font-family: 'Times New Roman', Times, serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-drafting-compass text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-4 text-gray-800 font-medium">
+                    The graph shows \( y = f(x) \), which is an incomplete odd function.
+                </p>
+
+                <!-- Given Incomplete Odd Function Graph Container -->
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 mb-5 flex justify-center">
+                    <div id="graph-problem" class="w-full max-w-[390px]"></div>
+                </div>
+
+                <p class="mb-5 text-gray-800 font-medium">
+                    Which of the following statements about \( y = f(x) \) is correct?
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-base sm:text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow py-1">\( f(x) \) has only one horizontal asymptote at \( y = 1 \).</span>
+                    </button>
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-base sm:text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow py-1">\( f(-4) = 6 \).</span>
+                    </button>
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-base sm:text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow py-1">\( f'(-3) > 0 \).</span>
+                    </button>
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-base sm:text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow py-1">\( f(x) \) is decreasing for \( x > 4 \) and \( -4 < x < 0 \).</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Apply Odd Function Symmetry -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Use Odd Symmetry \( f(-x) = -f(x) \) (\( 180^\circ \) Rotation)</p>
+                        <p class="text-gray-700 text-sm">An <strong>odd function</strong> satisfies \( f(-x) = -f(x) \), meaning its graph has <strong>\( 180^\circ \) rotational symmetry about the origin \( (0, 0) \)</strong> (not reflection across the \( y \)-axis):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-sm text-gray-700 space-y-1.5">
+                            <div><i class="fas fa-rotate text-blue-600 mr-2"></i>The local maximum at <strong>\( (4, 6) \)</strong> rotates \( 180^\circ \) to a local minimum at <strong>\( (-4, -6) \)</strong>, so \( f(-4) = -6 \).</div>
+                            <div><i class="fas fa-rotate text-blue-600 mr-2"></i>The horizontal asymptote <strong>\( y = 1 \)</strong> (as \( x \to +\infty \)) rotates \( 180^\circ \) to a second horizontal asymptote at <strong>\( y = -1 \)</strong> (as \( x \to -\infty \)).</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Complete the Graph for x <= 0 -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Sketch the Completed Odd Function for All \( x \)</p>
+                        <p class="text-gray-700 text-sm mb-3">Rotating the entire right-hand branch \( 180^\circ \) about the origin completes the odd curve for \( x \le 0 \) — approaching \( y = -1 \) as \( x \to -\infty \), dipping to the minimum \( (-4, -6) \), and <strong>rising continuously</strong> through \( (0, 0) \) to \( (4, 6) \):</p>
+                        
+                        <!-- Completed Odd Function SVG -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                            <div id="graph-completed" class="w-full max-w-[420px]"></div>
+                            <div class="flex flex-wrap justify-center gap-3.5 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-slate-900 inline-block mr-1.5"></span>Given (\( x \ge 0 \))
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-blue-600 inline-block mr-1.5"></span>Completed odd branch (\( x \le 0 \))
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-emerald-600 inline-block mr-1.5"></span>Tangent at \( x = -3 \) (\( m > 0 \))
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Check the Gradient at x = -3 -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Check the Derivative \( f'(-3) \) and Eliminate False Statements</p>
+                        <p class="text-gray-700 text-sm">Between \( x = -4 \) and \( x = 0 \), the curve climbs upward from \( (-4, -6) \) to \( (0, 0) \), so it is <strong>increasing</strong> on \( -4 < x < 0 \) (eliminating D). Since \( x = -3 \) lies inside \( (-4, 0) \), its tangent slopes upward:</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm overflow-x-auto text-center space-y-2">
+                            <div class="text-sm text-gray-600">Algebraic check (differentiating \( f(-x) = -f(x) \) gives \( f'(-x) = f'(x) \)):</div>
+                            <div class="text-green-700 font-bold text-lg">\[ f'(-3) = f'(3) > 0 \quad (\text{since } f(x) \text{ rises on } 0 < x < 4) \]</div>
+                        </div>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, Option C is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore each statement to see how confusing <strong>even</strong> symmetry with <strong>odd</strong> symmetry produces all three distractors.</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Exact smooth odd function f(-x) = -f(x) matching the visual proportions
+         * of the provided exam diagram:
+         *  - Leaves (0, 0) smoothly with gentle upward curvature
+         *  - Crosses the horizontal asymptote level y = 1 around x ≈ 1.9
+         *  - Reaches a rounded bell maximum at (4, 6) (and minimum at (-4, -6))
+         *  - Decays gracefully toward the asymptote y = 1 (and y = -1 on the left),
+         *    staying visibly just above/below the dashed line at the outer ends.
+         */
+        const ASYM_VIS = 1.38; // Visual height of y = 1 relative to peak height 6.0
+        function evalOddFunc(x) {
+            if (x === 0) return 0;
+            const asym = ASYM_VIS * Math.tanh(Math.pow(x / 2.3, 3));
+            const w = 1.75;
+            const x0 = 4.0;
+            const bPos = 1 / Math.pow(1 + Math.pow((x - x0) / w, 2), 2);
+            const bNeg = 1 / Math.pow(1 + Math.pow((x + x0) / w, 2), 2);
+            const peakScale = (6.0 - ASYM_VIS * Math.tanh(Math.pow(x0 / 2.3, 3))) /
+                              (1 - 1 / Math.pow(1 + Math.pow((2 * x0) / w, 2), 2));
+            return asym + peakScale * (bPos - bNeg);
+        }
+
+        // Numerical derivative for plotting the exact tangent line at x = -3
+        function evalOddDeriv(x) {
+            const h = 0.001;
+            return (evalOddFunc(x + h) - evalOddFunc(x - h)) / (2 * h);
+        }
+
+        /**
+         * Builds crisp inline SVGs for the incomplete problem graph ('problem')
+         * and the completed full odd function graph ('completed').
+         */
+        function createOddFunctionSVG(mode) {
+            if (mode === 'problem') {
+                const w = 390;
+                const h = 265;
+                // Coordinate window closely matching the provided exam figure
+                const padL = 18, padR = 18, padT = 16, padB = 14;
+                const xMin = -3.4, xMax = 10.5;
+                const yMin = -1.45, yMax = 9.2;
+                const plotW = w - padL - padR;
+                const plotH = h - padT - padB;
+
+                const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+                const toY = (y) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+                const ox = toX(0);
+                const oy = toY(0);
+                const yAsym1 = toY(ASYM_VIS);
+
+                // Sample right-hand curve for x in [0, 9.8]
+                const pts = [];
+                const steps = 180;
+                for (let i = 0; i <= steps; i++) {
+                    const x = 9.8 * (i / steps);
+                    pts.push(`${toX(x).toFixed(2)},${toY(evalOddFunc(x)).toFixed(2)}`);
+                }
+                const curvePath = `M ${pts.join(' L ')}`;
+
+                const p00 = { x: toX(0), y: toY(0) };
+                const p46 = { x: toX(4), y: toY(6) };
+
+                const xTip = toX(10.35);
+                const yTip = toY(9.05);
+
+                return `
+                    <svg viewBox="0 0 ${w} ${h}" class="graph-svg w-full h-auto block" role="img" aria-label="Incomplete graph of odd function y = f(x) for x >= 0 passing through (0, 0), peaking at (4, 6), and approaching horizontal asymptote y = 1">
+                        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                        <!-- Clean solid X-axis with stealth arrowhead on positive end -->
+                        <line x1="${toX(-3.1).toFixed(1)}" y1="${oy.toFixed(1)}" x2="${(xTip - 4).toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#111827" stroke-width="1.25"/>
+                        <path d="M ${xTip.toFixed(1)},${oy.toFixed(1)} L ${(xTip - 9.5).toFixed(1)},${(oy - 3.8).toFixed(1)} L ${(xTip - 7.2).toFixed(1)},${oy.toFixed(1)} L ${(xTip - 9.5).toFixed(1)},${(oy + 3.8).toFixed(1)} Z" fill="#111827"/>
+                        <text x="${(xTip - 4).toFixed(1)}" y="${(oy + 16).toFixed(1)}" font-size="14.5" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">x</text>
+
+                        <!-- Clean solid Y-axis with stealth arrowhead on positive end -->
+                        <line x1="${ox.toFixed(1)}" y1="${toY(-1.3).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(yTip + 4).toFixed(1)}" stroke="#111827" stroke-width="1.25"/>
+                        <path d="M ${ox.toFixed(1)},${yTip.toFixed(1)} L ${(ox - 3.8).toFixed(1)},${(yTip + 9.5).toFixed(1)} L ${ox.toFixed(1)},${(yTip + 7.2).toFixed(1)} L ${(ox + 3.8).toFixed(1)},${(yTip + 9.5).toFixed(1)} Z" fill="#111827"/>
+                        <text x="${(ox - 11).toFixed(1)}" y="${(yTip + 6).toFixed(1)}" font-size="14.5" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">y</text>
+
+                        <!-- Origin O -->
+                        <text x="${(ox - 11).toFixed(1)}" y="${(oy + 16).toFixed(1)}" font-size="14" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">O</text>
+
+                        <!-- Horizontal Asymptote y = 1 -->
+                        <line x1="${toX(-1.95).toFixed(1)}" y1="${yAsym1.toFixed(1)}" x2="${toX(9.8).toFixed(1)}" y2="${yAsym1.toFixed(1)}" stroke="#374151" stroke-width="1.15" stroke-dasharray="5.5,4.5"/>
+                        <text x="${toX(-2.15).toFixed(1)}" y="${(yAsym1 + 4.5).toFixed(1)}" font-size="14" class="math-serif" text-anchor="end" fill="#111827"><tspan font-style="italic">y</tspan> = 1</text>
+
+                        <!-- Curve for x >= 0 -->
+                        <path d="${curvePath}" fill="none" stroke="#111827" stroke-width="1.85" stroke-linecap="round" stroke-linejoin="round"/>
+
+                        <!-- Origin dot (0, 0) & Local Max dot (4, 6) -->
+                        <circle cx="${p00.x.toFixed(1)}" cy="${p00.y.toFixed(1)}" r="3.6" fill="#111827"/>
+                        <circle cx="${p46.x.toFixed(1)}" cy="${p46.y.toFixed(1)}" r="3.6" fill="#111827"/>
+                        <text x="${p46.x.toFixed(1)}" y="${(p46.y - 10).toFixed(1)}" font-size="14" class="math-serif" text-anchor="middle" fill="#111827">(4, 6)</text>
+                    </svg>
+                `;
+            }
+
+            // Completed full odd function diagram for Step 2 (-9.8 <= x <= 9.8)
+            const w = 420;
+            const h = 285;
+            const padL = 18, padR = 18, padT = 16, padB = 16;
+            const xMin = -10.6, xMax = 10.6;
+            const yMin = -8.2, yMax = 8.2;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+            const toY = (y) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+            const ox = toX(0);
+            const oy = toY(0);
+
+            // Sample full right branch (0 to 9.8) and full 180°-rotated left branch (-9.8 to 0)
+            const rightPts = [];
+            const leftPts = [];
+            const steps = 180;
+            for (let i = 0; i <= steps; i++) {
+                const x = 9.8 * (i / steps);
+                rightPts.push(`${toX(x).toFixed(2)},${toY(evalOddFunc(x)).toFixed(2)}`);
+                const lx = -9.8 + 9.8 * (i / steps);
+                leftPts.push(`${toX(lx).toFixed(2)},${toY(evalOddFunc(lx)).toFixed(2)}`);
+            }
+            const rightPath = `M ${rightPts.join(' L ')}`;
+            const leftPath = `M ${leftPts.join(' L ')}`;
+
+            // Key points
+            const p46 = { x: toX(4), y: toY(6) };
+            const pNeg4Neg6 = { x: toX(-4), y: toY(-6) };
+            const yNeg3 = evalOddFunc(-3);
+            const mNeg3 = evalOddDeriv(-3);
+            const pNeg3 = { x: toX(-3), y: toY(yNeg3) };
+
+            // Tangent segment at x = -3 across x in [-3.75, -2.15]
+            const tX1 = -3.75, tX2 = -2.15;
+            const tanP1 = { x: toX(tX1), y: toY(yNeg3 + mNeg3 * (tX1 - (-3))) };
+            const tanP2 = { x: toX(tX2), y: toY(yNeg3 + mNeg3 * (tX2 - (-3))) };
+
+            const xTip = toX(10.45);
+            const yTip = toY(8.0);
+            const yAsymPos = toY(ASYM_VIS);
+            const yAsymNeg = toY(-ASYM_VIS);
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="graph-svg w-full h-auto block" role="img" aria-label="Completed odd function y = f(x) showing full rotated left branch from x = -9.8 to 0, second horizontal asymptote y = -1, local minimum (-4, -6), and positive-slope tangent at x = -3">
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                    <!-- Clean solid X-axis with stealth arrowhead -->
+                    <line x1="${toX(-10.2).toFixed(1)}" y1="${oy.toFixed(1)}" x2="${(xTip - 4).toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#111827" stroke-width="1.2"/>
+                    <path d="M ${xTip.toFixed(1)},${oy.toFixed(1)} L ${(xTip - 9).toFixed(1)},${(oy - 3.5).toFixed(1)} L ${(xTip - 6.8).toFixed(1)},${oy.toFixed(1)} L ${(xTip - 9).toFixed(1)},${(oy + 3.5).toFixed(1)} Z" fill="#111827"/>
+                    <text x="${(xTip - 3).toFixed(1)}" y="${(oy + 14).toFixed(1)}" font-size="13" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">x</text>
+
+                    <!-- Clean solid Y-axis with stealth arrowhead -->
+                    <line x1="${ox.toFixed(1)}" y1="${toY(-7.8).toFixed(1)}" x2="${ox.toFixed(1)}" y2="${(yTip + 4).toFixed(1)}" stroke="#111827" stroke-width="1.2"/>
+                    <path d="M ${ox.toFixed(1)},${yTip.toFixed(1)} L ${(ox - 3.5).toFixed(1)},${(yTip + 9).toFixed(1)} L ${ox.toFixed(1)},${(yTip + 6.8).toFixed(1)} L ${(ox + 3.5).toFixed(1)},${(yTip + 9).toFixed(1)} Z" fill="#111827"/>
+                    <text x="${(ox - 10).toFixed(1)}" y="${(yTip + 6).toFixed(1)}" font-size="13" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">y</text>
+
+                    <!-- Origin O -->
+                    <text x="${(ox + 9).toFixed(1)}" y="${(oy + 13).toFixed(1)}" font-size="12" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">O</text>
+
+                    <!-- Upper Horizontal Asymptote y = 1 (labelled in open Quadrant II) -->
+                    <line x1="${toX(-1.5).toFixed(1)}" y1="${yAsymPos.toFixed(1)}" x2="${toX(9.8).toFixed(1)}" y2="${yAsymPos.toFixed(1)}" stroke="#475569" stroke-width="1.15" stroke-dasharray="5,4"/>
+                    <text x="${toX(-1.75).toFixed(1)}" y="${(yAsymPos + 4).toFixed(1)}" font-size="12.5" class="math-serif" text-anchor="end" fill="#111827"><tspan font-style="italic">y</tspan> = 1</text>
+
+                    <!-- Lower Horizontal Asymptote y = -1 (labelled in open Quadrant IV so left curve is 100% unobstructed) -->
+                    <line x1="${toX(-9.8).toFixed(1)}" y1="${yAsymNeg.toFixed(1)}" x2="${toX(1.5).toFixed(1)}" y2="${yAsymNeg.toFixed(1)}" stroke="#2563eb" stroke-width="1.25" stroke-dasharray="5,4"/>
+                    <text x="${toX(1.75).toFixed(1)}" y="${(yAsymNeg + 4).toFixed(1)}" font-size="12.5" font-weight="700" class="math-serif" text-anchor="start" fill="#1d4ed8"><tspan font-style="italic">y</tspan> = −1</text>
+
+                    <!-- Faint 180-degree rotational symmetry line between (-4, -6) and (4, 6) -->
+                    <line x1="${pNeg4Neg6.x.toFixed(1)}" y1="${pNeg4Neg6.y.toFixed(1)}" x2="${p46.x.toFixed(1)}" y2="${p46.y.toFixed(1)}" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="3,3"/>
+
+                    <!-- Dashed drop guide from x = -3 on axis to tangent point (-3, f(-3)) -->
+                    <line x1="${toX(-3).toFixed(1)}" y1="${(oy - 3).toFixed(1)}" x2="${toX(-3).toFixed(1)}" y2="${(oy + 3).toFixed(1)}" stroke="#059669" stroke-width="1.3"/>
+                    <text x="${toX(-3).toFixed(1)}" y="${(oy - 6).toFixed(1)}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#065f46">−3</text>
+                    <line x1="${toX(-3).toFixed(1)}" y1="${oy.toFixed(1)}" x2="${pNeg3.x.toFixed(1)}" y2="${pNeg3.y.toFixed(1)}" stroke="#6ee7b7" stroke-width="1.15" stroke-dasharray="2.5,2"/>
+
+                    <!-- Given Right Curve (0 <= x <= 9.8) -->
+                    <path d="${rightPath}" fill="none" stroke="#111827" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <!-- Complete Rotated Left Odd Curve (-9.8 <= x <= 0) -->
+                    <path d="${leftPath}" fill="none" stroke="#2563eb" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+
+                    <!-- Positive-Slope Tangent Line at x = -3 -->
+                    <line x1="${tanP1.x.toFixed(1)}" y1="${tanP1.y.toFixed(1)}" x2="${tanP2.x.toFixed(1)}" y2="${tanP2.y.toFixed(1)}" stroke="#059669" stroke-width="2.4" stroke-linecap="round"/>
+
+                    <!-- Tangent Callout Badge placed cleanly in open Quadrant IV space -->
+                    <line x1="${(pNeg3.x + 5).toFixed(1)}" y1="${(pNeg3.y + 1).toFixed(1)}" x2="${toX(1.25).toFixed(1)}" y2="${toY(-4.35).toFixed(1)}" stroke="#10b981" stroke-width="1.1" stroke-dasharray="2.5,2"/>
+                    <rect x="${toX(1.3).toFixed(1)}" y="${(toY(-4.35) - 11).toFixed(1)}" width="86" height="22" rx="7" fill="#ecfdf5" stroke="#10b981" stroke-width="1.1"/>
+                    <text x="${(toX(1.3) + 43).toFixed(1)}" y="${(toY(-4.35) + 3.5).toFixed(1)}" font-size="10" font-weight="800" text-anchor="middle" fill="#065f46">f′(−3) &gt; 0 ✓</text>
+
+                    <!-- Key Points: Origin (0,0), Max (4, 6), Min (-4, -6), and Tangent Point at x = -3 -->
+                    <circle cx="${ox.toFixed(1)}" cy="${oy.toFixed(1)}" r="3.6" fill="#111827"/>
+                    <circle cx="${p46.x.toFixed(1)}" cy="${p46.y.toFixed(1)}" r="3.8" fill="#111827"/>
+                    <text x="${p46.x.toFixed(1)}" y="${(p46.y - 9).toFixed(1)}" font-size="12.5" class="math-serif" text-anchor="middle" fill="#111827">(4, 6)</text>
+
+                    <circle cx="${pNeg4Neg6.x.toFixed(1)}" cy="${pNeg4Neg6.y.toFixed(1)}" r="4.2" fill="#2563eb" stroke="#ffffff" stroke-width="1.3"/>
+                    <text x="${pNeg4Neg6.x.toFixed(1)}" y="${(pNeg4Neg6.y + 17).toFixed(1)}" font-size="12.5" font-weight="700" class="math-serif" text-anchor="middle" fill="#1d4ed8">(−4, −6)</text>
+
+                    <circle cx="${pNeg3.x.toFixed(1)}" cy="${pNeg3.y.toFixed(1)}" r="4.4" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+                </svg>
+            `;
+        }
+
+        // Inject both inline SVGs
+        document.getElementById('graph-problem').innerHTML = createOddFunctionSVG('problem');
+        document.getElementById('graph-completed').innerHTML = createOddFunctionSVG('completed');
+
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">This statement would be true if \\( f(x) \\) were an <strong>even</strong> function (reflected across the \\( y \\)-axis), but an <strong>odd</strong> function rotates \\( 180^\\circ \\) about the origin — creating a <strong>second</strong> horizontal asymptote.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Confusing Even Reflection with Odd \\( 180^\\circ \\) Rotation</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>From the given right-hand branch, \\( f(x) \\to 1 \\) as \\( x \\to +\\infty \\). Apply the odd function rule \\( f(-x) = -f(x) \\) for \\( x \\to -\\infty \\):</p>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\lim_{x \\to -\\infty} f(x) = -\\lim_{x \\to +\\infty} f(x) = -1 \\]
+                            </div>
+                            <p>Rotating the line \\( y = 1 \\) by \\( 180^\\circ \\) around \\( (0, 0) \\) maps it to <strong>\\( y = -1 \\)</strong>, meaning \\( f(x) \\) actually has <strong>two</strong> horizontal asymptotes: \\( y = 1 \\) and \\( y = -1 \\).</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Symmetry Check:</strong> Even symmetry flips \\( x \\to -x \\) (keeping \\( y = 1 \\)); odd symmetry flips <em>both</em> \\( x \\to -x \\) and \\( y \\to -y \\) (mapping \\( y = 1 \\to y = -1 \\)).
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">Writing \\( f(-4) = 6 \\) applies the rule for an <strong>even</strong> function (\\( f(-x) = f(x) \\)) instead of an <strong>odd</strong> function (\\( f(-x) = -f(x) \\))!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Using Even Symmetry \\( f(-4) = f(4) \\)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>From the graph, we know \\( f(4) = 6 \\). Compare the two symmetry rules at \\( x = -4 \\):</p>
+                            <div class="text-center font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\text{Even function (incorrect here): } f(-4) = f(4) = 6 \\]
+                            </div>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\text{Odd function (correct): } f(-4) = -f(4) = -6 \\]
+                            </div>
+                            <p>Geometrically, rotating the local maximum \\( (4, 6) \\) by \\( 180^\\circ \\) about the origin turns it into a <strong>local minimum at \\( (-4, -6) \\)</strong>.</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Memory Hook:</strong> Think of \\( x^3 \\) for <em>odd</em> (\\( (-2)^3 = -8 \\), opposite sign) and \\( x^2 \\) for <em>even</em> (\\( (-2)^2 = +4 \\), same sign).
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-4">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-check text-3xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You rotated the curve \\( 180^\\circ \\) about the origin (or used the fact that the derivative of an odd function is even) to see that the tangent at \\( x = -3 \\) has a <strong>positive</strong> gradient:</p>
+                        
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-5 font-medium text-sm text-left space-y-2">
+                            <div><strong>1. Graphical view:</strong> Rotating \\( (4, 6) \\) gives a minimum at \\( (-4, -6) \\), so the curve climbs upward from \\( (-4, -6) \\) to \\( (0, 0) \\) — making \\( f'(-3) > 0 \\).</div>
+                            <div><strong>2. Calculus view:</strong> Differentiating \\( f(-x) = -f(x) \\) gives \\( f'(-x) = f'(x) \\). Since \\( f'(3) > 0 \\), \\( f'(-3) = f'(3) > 0 \\)!</div>
+                        </div>
+
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Notice how Options A, B, and D would <em>all</em> be true if \\( f(x) \\) were an <strong>even</strong> function! Click them on the left or walk through the solution steps to see the completed odd graph.
+                        </p>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">\\( f(x) \\) is indeed decreasing for \\( x > 4 \\), but on \\( -4 < x < 0 \\) it would only be decreasing if you <strong>reflected</strong> the graph across the \\( y \\)-axis (even) instead of <strong>rotating it \\( 180^\\circ \\)</strong> (odd)!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Reflecting Across the \\( y \\)-Axis Instead of Rotating \\( 180^\\circ \\)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Rotating a rising section by \\( 180^\\circ \\) keeps it <strong>rising</strong>! Trace the completed odd function from left to right:</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>\\( x < -4 \\):</strong> Dips from \\( y = -1 \\) down to \\( (-4, -6) \\) \\( \\to \\) <strong>decreasing</strong>.</li>
+                                <li><strong>\\( -4 < x < 0 \\):</strong> Climbs from \\( (-4, -6) \\) up to \\( (0, 0) \\) \\( \\to \\) <strong>increasing</strong>!</li>
+                                <li><strong>\\( 0 < x < 4 \\):</strong> Climbs from \\( (0, 0) \\) up to \\( (4, 6) \\) \\( \\to \\) <strong>increasing</strong>.</li>
+                                <li><strong>\\( x > 4 \\):</strong> Falls from \\( (4, 6) \\) toward \\( y = 1 \\) \\( \\to \\) <strong>decreasing</strong>.</li>
+                            </ul>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ f(x) \\text{ is decreasing for } x < -4 \\text{ and } x > 4 \\quad (\\text{NOT } -4 < x < 0!) \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quick Exam Trick:</strong> For an odd function, \\( f'(-x) = f'(x) \\) — so symmetric intervals \\( (-4, 0) \\) and \\( (0, 4) \\) always have the <strong>same</strong> direction (both increasing)!
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    b.querySelector('span.absolute').classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    b.querySelector('span.absolute').classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('span.absolute');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

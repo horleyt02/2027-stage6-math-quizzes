@@ -1,0 +1,585 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - True Bearings &amp; Exact Trigonometry</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .diagram-svg text {
+            user-select: none;
+        }
+        .math-serif {
+            font-family: 'Times New Roman', Times, serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-drafting-compass text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-3 text-gray-800 font-medium">
+                    A ship sails from a port on a true bearing of \( 120^\circ \) for a distance of \( 10\text{ km} \).
+                </p>
+                <p class="mb-6 text-gray-800 font-medium">
+                    How far east of the port is the ship?
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 5\text{ km} \)</span>
+                    </button>
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 5\sqrt{3}\text{ km} \)</span>
+                    </button>
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 10\sqrt{3}\text{ km} \)</span>
+                    </button>
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 5\sqrt{2}\text{ km} \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Sketch the True Bearing & Right-Angled Triangle -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Sketch the \( 120^\circ \) True Bearing and Form a Right-Angled Triangle</p>
+                        <p class="text-gray-700 text-sm mb-3">A true bearing is measured <strong>clockwise from North</strong>. Since East is \( 090^\circ \), a bearing of \( 120^\circ \) points \( 120^\circ - 90^\circ = 30^\circ \) south of East (or \( 180^\circ - 120^\circ = 60^\circ \) east of South), with the \( 10\text{ km} \) path as the <strong>hypotenuse</strong>:</p>
+                        
+                        <!-- Inline SVG Compass & Right-Angled Triangle Diagram -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                            <div id="bearing-diagram" class="w-full max-w-[350px]"></div>
+                            <div class="flex flex-wrap justify-center gap-4 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-emerald-600 inline-block mr-1.5"></span>East distance \( x \) (adjacent to \( 30^\circ \))
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-blue-600 inline-block mr-1.5"></span>Hypotenuse \( = 10\text{ km} \)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Set Up Trigonometric Ratio & Exact Triangle from Reference Sheet -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Apply the Trigonometric Ratio and Reference Sheet Exact Triangle</p>
+                        <p class="text-gray-700 text-sm mb-2">Using the \( 30^\circ \) angle below the East axis, the eastward distance \( x \) is the <strong>adjacent</strong> side and \( 10\text{ km} \) is the <strong>hypotenuse</strong>. From the reference sheet:</p>
+                        
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm my-2 grid grid-cols-1 sm:grid-cols-2 gap-3 items-center">
+                            <div class="text-center font-medium space-y-1.5 text-sm">
+                                <div>\[ \cos A = \frac{\text{adj}}{\text{hyp}} \]</div>
+                                <div class="border-t pt-1.5">\[ \cos 30^\circ = \frac{x}{10} \]</div>
+                                <div class="text-xs text-gray-500">(or using \( 60^\circ \) from South: \( \sin 60^\circ = \frac{x}{10} \))</div>
+                            </div>
+                            <div class="flex flex-col items-center border-t sm:border-t-0 sm:border-l border-gray-100 pt-2 sm:pt-0 sm:pl-2">
+                                <div class="text-[11px] font-bold uppercase tracking-wider text-slate-500 mb-1">Reference Sheet Triangle</div>
+                                <div id="exact-triangle-diagram" class="w-full max-w-[135px]"></div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Substitute Exact Value & Solve -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Substitute \( \cos 30^\circ = \dfrac{\sqrt{3}}{2} \) and Simplify</p>
+                        <p class="text-gray-700 text-sm">Read \( \cos 30^\circ = \dfrac{\text{adj}}{\text{hyp}} = \dfrac{\sqrt{3}}{2} \) from the \( 30^\circ\text{–}60^\circ\text{–}90^\circ \) exact triangle and solve for \( x \):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm overflow-x-auto text-center space-y-2">
+                            <div>\[ x = 10\cos 30^\circ = 10 \times \frac{\sqrt{3}}{2} \]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\[ x = 5\sqrt{3}\text{ km} \]</div>
+                        </div>
+                        <p class="text-sm text-gray-700"><strong>Sense Check:</strong> \( 5\sqrt{3} \approx 8.66\text{ km} \), which is strictly less than the \( 10\text{ km} \) hypotenuse and satisfies Pythagoras' theorem with the \( 5\text{ km} \) southward leg (\( (5\sqrt{3})^2 + 5^2 = 75 + 25 = 100 = 10^2 \;\checkmark \)).</p>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, Option B is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore the different options to uncover common bearing-angle, hypotenuse, and exact-triangle traps.</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Builds a crisp inline SVG compass and right-angled triangle diagram at the Port,
+         * showing the North-South and East-West axes, the clockwise 120° true bearing arc,
+         * the 30° angle below East (and 60° from South), the 10 km hypotenuse, and the
+         * highlighted eastern distance x = 10 cos(30°) = 5√3 km.
+         */
+        function createBearingSVG() {
+            const w = 350;
+            const h = 232;
+            const px = 86;   // Port X
+            const py = 96;   // Port Y
+            const hyp = 162; // 10 km scaled to 162px
+
+            // Bearing 120° = 30° below East
+            const rad30 = (30 * Math.PI) / 180;
+            const sx = px + hyp * Math.cos(rad30); // ~226.3 (East corner & Ship X)
+            const sy = py + hyp * Math.sin(rad30); // ~177.0 (Ship Y)
+
+            // Helper for polar points around Port (0° = North, clockwise)
+            const bearingPt = (r, bearingDeg) => {
+                const mathRad = ((90 - bearingDeg) * Math.PI) / 180;
+                return {
+                    x: px + r * Math.cos(mathRad),
+                    y: py - r * Math.sin(mathRad)
+                };
+            };
+
+            // Clockwise 120° true bearing arc (radius 34)
+            const r120 = 34;
+            const bStart = bearingPt(r120, 0);
+            const bEnd = bearingPt(r120, 120);
+            const arc120 = `M ${bStart.x.toFixed(1)},${bStart.y.toFixed(1)} A ${r120} ${r120} 0 0 1 ${bEnd.x.toFixed(1)},${bEnd.y.toFixed(1)}`;
+
+            // 30° acute angle arc between East (090°) and 120° (radius 54)
+            const r30 = 54;
+            const aStart = bearingPt(r30, 90);
+            const aEnd = bearingPt(r30, 120);
+            const arc30 = `M ${aStart.x.toFixed(1)},${aStart.y.toFixed(1)} A ${r30} ${r30} 0 0 1 ${aEnd.x.toFixed(1)},${aEnd.y.toFixed(1)}`;
+
+            // 60° angle arc between 120° and South (180°) (radius 42)
+            const r60 = 42;
+            const sStart = bearingPt(r60, 120);
+            const sEnd = bearingPt(r60, 180);
+            const arc60 = `M ${sStart.x.toFixed(1)},${sStart.y.toFixed(1)} A ${r60} ${r60} 0 0 1 ${sEnd.x.toFixed(1)},${sEnd.y.toFixed(1)}`;
+
+            // Right-angle marker at (sx, py)
+            const ra = 10;
+            const rightAnglePath = `M ${(sx - ra).toFixed(1)},${py} L ${(sx - ra).toFixed(1)},${py + ra} L ${sx.toFixed(1)},${py + ra}`;
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="diagram-svg w-full h-auto block" role="img" aria-label="Compass diagram showing a ship sailing 10 km on a true bearing of 120 degrees, forming a 30-60-90 right-angled triangle with eastern component x = 5 sqrt(3) km">
+                    <defs>
+                        <marker id="ship-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#2563eb"/>
+                        </marker>
+                    </defs>
+
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                    <!-- Shaded 30-60-90 Right-Angled Triangle -->
+                    <polygon points="${px},${py} ${sx.toFixed(1)},${py} ${sx.toFixed(1)},${sy.toFixed(1)}" fill="#ecfdf5" fill-opacity="0.55"/>
+
+                    <!-- Compass Axes through Port -->
+                    <!-- North-South Axis -->
+                    <line x1="${px}" y1="24" x2="${px}" y2="206" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+                    <polygon points="${px},17 ${px - 3.8},25 ${px + 3.8},25" fill="#475569"/>
+                    <text x="${px}" y="13" font-size="11" font-weight="800" text-anchor="middle" fill="#1e293b">N (000°)</text>
+                    <text x="${px}" y="220" font-size="10" font-weight="700" text-anchor="middle" fill="#64748b">S (180°)</text>
+
+                    <!-- West-East Axis -->
+                    <line x1="22" y1="${py}" x2="306" y2="${py}" stroke="#94a3b8" stroke-width="1.4" stroke-dasharray="4,3"/>
+                    <polygon points="313,${py} 305,${py - 3.8} 305,${py + 3.8}" fill="#475569"/>
+                    <text x="329" y="${py + 4}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#1e293b">E</text>
+                    <text x="14" y="${py + 3.5}" font-size="10" font-weight="700" text-anchor="middle" fill="#94a3b8">W</text>
+
+                    <!-- Right-Angle Square at (sx, py) -->
+                    <path d="${rightAnglePath}" fill="none" stroke="#059669" stroke-width="1.5"/>
+
+                    <!-- Highlighted Eastern Distance x along the East axis -->
+                    <line x1="${px}" y1="${py}" x2="${sx.toFixed(1)}" y2="${py}" stroke="#059669" stroke-width="3" stroke-linecap="round"/>
+
+                    <!-- Dashed Vertical Drop (Southward component = 5 km) -->
+                    <line x1="${sx.toFixed(1)}" y1="${py}" x2="${sx.toFixed(1)}" y2="${sy.toFixed(1)}" stroke="#64748b" stroke-width="1.6" stroke-dasharray="4,3"/>
+                    <text x="${(sx + 8).toFixed(1)}" y="${((py + sy) / 2 + 4).toFixed(1)}" font-size="9.5" font-weight="600" fill="#64748b">(5 km south)</text>
+
+                    <!-- True Bearing 120° Clockwise Arc (amber/orange) -->
+                    <path d="${arc120}" fill="none" stroke="#d97706" stroke-width="2"/>
+                    <rect x="${px + 12}" y="${py - 46}" width="44" height="17" rx="8" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+                    <text x="${px + 34}" y="${py - 34.5}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#92400e">120°</text>
+
+                    <!-- 30° Acute Angle Arc below East -->
+                    <path d="${arc30}" fill="none" stroke="#059669" stroke-width="1.8"/>
+                    <text x="${px + 66}" y="${py + 19}" font-size="10.5" font-weight="800" fill="#065f46">30°</text>
+
+                    <!-- 60° Angle Arc from South -->
+                    <path d="${arc60}" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="2.5,2"/>
+                    <text x="${px + 16}" y="${py + 36}" font-size="9.2" font-weight="700" fill="#64748b">60°</text>
+
+                    <!-- Ship's 10 km Path (Hypotenuse) -->
+                    <line x1="${px}" y1="${py}" x2="${(sx - 4).toFixed(1)}" y2="${(sy - 2.3).toFixed(1)}" stroke="#2563eb" stroke-width="2.6" stroke-linecap="round" marker-end="url(#ship-arrow)"/>
+
+                    <!-- Hypotenuse Label Pill -->
+                    <rect x="${((px + sx) / 2 - 44).toFixed(1)}" y="${((py + sy) / 2 + 8).toFixed(1)}" width="62" height="19" rx="9" fill="#eff6ff" stroke="#3b82f6" stroke-width="1"/>
+                    <text x="${((px + sx) / 2 - 13).toFixed(1)}" y="${((py + sy) / 2 + 20.5).toFixed(1)}" font-size="9.8" font-weight="800" text-anchor="middle" fill="#1d4ed8">10 km</text>
+
+                    <!-- Eastern Component Callout Badge -->
+                    <rect x="${((px + sx) / 2 - 44).toFixed(1)}" y="${py - 25}" width="108" height="20" rx="10" fill="#d1fae5" stroke="#10b981" stroke-width="1.1"/>
+                    <text x="${((px + sx) / 2 + 10).toFixed(1)}" y="${py - 11.5}" font-size="9.8" font-weight="800" text-anchor="middle" fill="#065f46">x = 5√3 km (East)</text>
+
+                    <!-- Port & Ship Points -->
+                    <circle cx="${px}" cy="${py}" r="4.5" fill="#1e293b" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="${px - 22}" y="${py - 8}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#1e293b">Port</text>
+
+                    <circle cx="${sx.toFixed(1)}" cy="${sy.toFixed(1)}" r="4.8" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="${(sx + 18).toFixed(1)}" y="${(sy + 14).toFixed(1)}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#1d4ed8">Ship</text>
+                </svg>
+            `;
+        }
+
+        /**
+         * Reproduces the exact 30°–60°–90° triangle from the NSW Mathematics
+         * Reference Sheet (sides 1, √3, 2) as a crisp inline SVG.
+         */
+        function createExactTriangleSVG() {
+            const w = 135;
+            const h = 132;
+            const bx = 26;  // Bottom-left (60° vertex)
+            const rx = 92;  // Bottom-right (90° vertex)
+            const by = 108; // Base Y
+            const ty = 16;  // Top (30° vertex)
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="diagram-svg w-full h-auto block" role="img" aria-label="Reference sheet 30-60-90 exact value triangle with sides 1, sqrt(3), and hypotenuse 2">
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="6"/>
+
+                    <!-- Triangle -->
+                    <polygon points="${bx},${by} ${rx},${by} ${rx},${ty}" fill="#f8fafc" stroke="#1e293b" stroke-width="1.5" stroke-linejoin="round"/>
+
+                    <!-- Right-angle square -->
+                    <path d="M ${rx - 9},${by} L ${rx - 9},${by - 9} L ${rx},${by - 9}" fill="none" stroke="#1e293b" stroke-width="1.2"/>
+
+                    <!-- Angles: 60° bottom-left, 30° top -->
+                    <text x="${bx + 19}" y="${by - 6}" font-size="11.5" class="math-serif" text-anchor="middle" fill="#1e293b">60°</text>
+                    <text x="${rx - 10}" y="${ty + 42}" font-size="11.5" class="math-serif" text-anchor="middle" fill="#065f46" font-weight="700">30°</text>
+
+                    <!-- Side Lengths: 1 (base), 2 (hypotenuse), √3 (vertical leg adjacent to 30°) -->
+                    <text x="${(bx + rx) / 2}" y="${by + 16}" font-size="13" class="math-serif" text-anchor="middle" fill="#1e293b">1</text>
+                    <text x="${(bx + rx) / 2 - 11}" y="${(by + ty) / 2 - 2}" font-size="13" font-weight="700" class="math-serif" text-anchor="middle" fill="#1d4ed8">2</text>
+                    <text x="${rx + 18}" y="${(by + ty) / 2 + 5}" font-size="13" font-weight="700" class="math-serif" text-anchor="middle" fill="#059669">√3</text>
+                </svg>
+            `;
+        }
+
+        // Inject both inline SVGs into the Worked Solution
+        document.getElementById('bearing-diagram').innerHTML = createBearingSVG();
+        document.getElementById('exact-triangle-diagram').innerHTML = createExactTriangleSVG();
+
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">You decomposed the \\( 120^\\circ \\) bearing into a \\( 30^\\circ\\text{–}60^\\circ\\text{–}90^\\circ \\) right-angled triangle accurately, but you swapped sine and cosine — finding how far <strong>south</strong> the ship is rather than how far <strong>east</strong>!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Finding the Southward Component Instead of the Eastward Component</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Because a bearing of \\( 120^\\circ \\) is only \\( 30^\\circ \\) below due East (\\( 090^\\circ \\)), the ship travels much further <strong>east</strong> than it does <strong>south</strong>:</p>
+                            <div class="text-center font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\text{Distance South} = 10\\sin 30^\\circ = 10\\cos 60^\\circ = 10 \\times \\frac{1}{2} = 5\\text{ km} \\]
+                            </div>
+                            <p>For the <strong>eastward</strong> distance (adjacent to the \\( 30^\\circ \\) angle below East, or opposite the \\( 60^\\circ \\) angle from South):</p>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\text{Distance East} = 10\\cos 30^\\circ = 10\\sin 60^\\circ = 10 \\times \\frac{\\sqrt{3}}{2} = 5\\sqrt{3}\\text{ km} \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Diagram Check:</strong> Always draw the N–S and E–W compass cross first and label which angle you are using (\\( 30^\\circ \\) from East vs. \\( 60^\\circ \\) from South) before choosing \\( \\sin \\) or \\( \\cos \\)!
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You converted the \\( 120^\\circ \\) true bearing into a right-angled triangle (\\( 30^\\circ \\) south of East), identified \\( 10\\text{ km} \\) as the hypotenuse, and applied the exact ratio from the reference sheet:</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-base space-y-2">
+                            <div>\\[ x = 10\\cos 30^\\circ \\quad \\text{(or } 10\\sin 60^\\circ\\text{)} \\]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\\[ x = 10 \\times \\frac{\\sqrt{3}}{2} = 5\\sqrt{3}\\text{ km} \\]</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, C, and D on the left to review the classic sine/cosine, hypotenuse, and exact-triangle traps, or walk through the solution steps to view the compass diagram and reference sheet triangle.
+                        </p>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: false,
+                title: 'If you chose C...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">You picked the right exact surd (\\( \\sqrt{3} \\)), but you treated the \\( 10\\text{ km} \\) sailing distance as a <strong>shorter side</strong> of the right-angled triangle instead of the <strong>hypotenuse</strong>!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Using \\( 10\\text{ km} \\) as a Shorter Side (Using \\( \\tan \\) Instead of \\( \\cos / \\sin \\))</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Placing \\( 10\\text{ km} \\) along the southward leg and using \\( \\tan 60^\\circ = \\frac{\\text{opp}}{\\text{adj}} \\) gives:</p>
+                            <div class="text-center font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\text{Incorrect: } \\tan 60^\\circ = \\frac{x}{10} \\implies x = 10\\sqrt{3}\\text{ km} \\approx 17.32\\text{ km} \\]
+                            </div>
+                            <p>Because the ship actually sails \\( 10\\text{ km} \\) diagonally along the \\( 120^\\circ \\) bearing, \\( 10\\text{ km} \\) is the <strong>hypotenuse</strong> (opposite the \\( 90^\\circ \\) angle):</p>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\cos 30^\\circ = \\frac{x}{10} \\implies x = 10 \\times \\frac{\\sqrt{3}}{2} = 5\\sqrt{3}\\text{ km} \\approx 8.66\\text{ km} \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Hypotenuse Sense Check:</strong> The hypotenuse is always the <em>longest</em> side of a right-angled triangle! Since \\( 10\\sqrt{3} \\approx 17.32\\text{ km} > 10\\text{ km} \\), Option C is physically impossible.
+                        </div>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">You set up the right-angled triangle with \\( 10\\text{ km} \\) as the hypotenuse, but you used the exact ratio from the <strong>\\( 45^\\circ \\) triangle</strong> instead of the <strong>\\( 30^\\circ\\text{–}60^\\circ \\) triangle</strong>!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Mixing Up the Two Reference Sheet Exact Triangles</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Compare the two exact triangles on your reference sheet:</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>\\( 45^\\circ\\text{–}45^\\circ\\text{–}90^\\circ \\) triangle (sides \\( 1, 1, \\sqrt{2} \\)):</strong> \\( \\cos 45^\\circ = \\frac{1}{\\sqrt{2}} = \\frac{\\sqrt{2}}{2} \\) (which would apply to a bearing of \\( 135^\\circ \\), giving \\( 5\\sqrt{2}\\text{ km} \\)).</li>
+                                <li><strong>\\( 30^\\circ\\text{–}60^\\circ\\text{–}90^\\circ \\) triangle (sides \\( 1, \\sqrt{3}, 2 \\)):</strong> \\( \\cos 30^\\circ = \\sin 60^\\circ = \\frac{\\sqrt{3}}{2} \\).</li>
+                            </ul>
+                            <p>Since a bearing of \\( 120^\\circ \\) is \\( 30^\\circ \\) south of East (not \\( 45^\\circ \\)):</p>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ x = 10\\cos 30^\\circ = 10 \\times \\frac{\\sqrt{3}}{2} = 5\\sqrt{3}\\text{ km} \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Reference Sheet Tip:</strong> You don't need to memorise exact values under pressure — both exact triangles are printed right on your reference sheet!
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    b.querySelector('span.absolute').classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    b.querySelector('span.absolute').classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('span.absolute');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
