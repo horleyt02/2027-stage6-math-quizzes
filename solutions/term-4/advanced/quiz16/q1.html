@@ -1,0 +1,544 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Discrete vs. Continuous Random Variables</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .diagram-svg text {
+            user-select: none;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-drafting-compass text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-3 text-gray-800 font-medium">
+                    A delivery company collects data about its daily operations.
+                </p>
+                <p class="mb-6 text-gray-800 font-medium">
+                    From those listed below, which represents a discrete random variable?
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-base sm:text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow py-1">The mass of each parcel.</span>
+                    </button>
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-base sm:text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow py-1">The time taken to complete a delivery route.</span>
+                    </button>
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-base sm:text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow py-1">The number of delivery attempts required for a parcel.</span>
+                    </button>
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-base sm:text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow py-1">The distance travelled by a delivery van each day.</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Distinguish Discrete vs. Continuous Random Variables -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Recall the Difference Between Discrete and Continuous Variables</p>
+                        <p class="text-gray-700 text-sm mb-2">Classify numerical random variables by asking: <em>"Is this quantity <strong>counted</strong> in distinct steps, or <strong>measured</strong> along a continuous scale?"</em></p>
+                        <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-sm my-2">
+                            <div class="bg-emerald-50 border border-emerald-200 rounded-lg p-3 shadow-sm">
+                                <div class="text-xs font-bold uppercase tracking-wider text-emerald-800 mb-1"><i class="fas fa-list-ol mr-1"></i>Discrete (Counted)</div>
+                                <div class="text-gray-700 text-xs leading-relaxed">Takes separate, countable values (e.g. \( 1, 2, 3, \dots \)) with <strong>gaps</strong> in between where intermediate values cannot exist.</div>
+                            </div>
+                            <div class="bg-blue-50 border border-blue-200 rounded-lg p-3 shadow-sm">
+                                <div class="text-xs font-bold uppercase tracking-wider text-blue-800 mb-1"><i class="fas fa-ruler-horizontal mr-1"></i>Continuous (Measured)</div>
+                                <div class="text-gray-700 text-xs leading-relaxed">Takes <strong>any real value</strong> within an interval (infinitely many possible decimals, limited only by instrument precision).</div>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Visual Number-Line Comparison -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Compare Isolated Counts Against a Continuous Measurement Interval</p>
+                        <p class="text-gray-700 text-sm mb-3">A parcel can require \( 1, 2, \text{ or } 3 \) delivery attempts, never \( 1.63 \) attempts. By contrast, mass, time, and distance vary smoothly across every decimal value on a number line:</p>
+                        
+                        <!-- Inline SVG Number-Line Comparison Diagram -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                            <div id="variable-comparison-diagram" class="w-full max-w-[380px]"></div>
+                            <div class="flex flex-wrap justify-center gap-4 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block mr-1.5"></span>Isolated countable points (Discrete)
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-2 rounded-sm bg-blue-400 inline-block mr-1.5"></span>Unbroken decimal interval (Continuous)
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Classify All Four Options & Conclude -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Classify Each Delivery Variable</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-sm text-gray-700 space-y-2">
+                            <div class="flex items-start">
+                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800 mr-2 mt-0.5">A</span>
+                                <span><strong>Mass of each parcel:</strong> Measured in \( \text{kg/g} \) (e.g. \( 2.418\text{ kg} \)) \( \to \) <strong>Continuous</strong>.</span>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800 mr-2 mt-0.5">B</span>
+                                <span><strong>Time to complete a route:</strong> Measured duration (e.g. \( 4.273\text{ h} \)) \( \to \) <strong>Continuous</strong>.</span>
+                            </div>
+                            <div class="flex items-start bg-emerald-50 p-2 rounded-lg border border-emerald-200">
+                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-emerald-600 text-white mr-2 mt-0.5">C</span>
+                                <span class="text-emerald-900"><strong>Number of delivery attempts:</strong> Counted in whole attempts (\( X \in \{1, 2, 3, \dots\} \)) \( \to \) <strong>Discrete</strong>!</span>
+                            </div>
+                            <div class="flex items-start">
+                                <span class="px-2 py-0.5 text-xs font-bold rounded bg-blue-100 text-blue-800 mr-2 mt-0.5">D</span>
+                                <span><strong>Distance travelled each day:</strong> Measured length (e.g. \( 128.64\text{ km} \)) \( \to \) <strong>Continuous</strong>.</span>
+                            </div>
+                        </div>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, Option C is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore each option to see why measured physical quantities are continuous — even when rounded by scales, clocks, or odometers!</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Builds a crisp inline SVG number-line comparison diagram contrasting:
+         *  1. Discrete (Counted): isolated emerald dots at 1, 2, 3, 4, 5 attempts
+         *     with explicit "impossible gap" callouts (e.g. 1.5 attempts is impossible).
+         *  2. Continuous (Measured): solid shaded blue interval across 0 to 5 showing
+         *     that every decimal value (e.g. 1.37, 2.842, 4.109) is possible.
+         */
+        function createVariableComparisonSVG() {
+            const w = 380;
+            const h = 212;
+            const xLeft = 36;
+            const xRight = 344;
+            const span = xRight - xLeft; // 308px for 0..5.4
+            const maxVal = 5.4;
+
+            const toX = (v) => xLeft + (v / maxVal) * span;
+
+            const yDisc = 62;
+            const yCont = 158;
+
+            // Build discrete ticks & isolated dots at 1, 2, 3, 4, 5 (and faint tick at 0)
+            let discDotsSVG = '';
+            const x0 = toX(0);
+            discDotsSVG += `
+                <line x1="${x0.toFixed(1)}" y1="${yDisc - 4}" x2="${x0.toFixed(1)}" y2="${yDisc + 4}" stroke="#94a3b8" stroke-width="1.2"/>
+                <text x="${x0.toFixed(1)}" y="${yDisc + 17}" font-size="9.5" font-weight="600" text-anchor="middle" fill="#94a3b8">0</text>
+            `;
+
+            for (let k = 1; k <= 5; k++) {
+                const px = toX(k);
+                discDotsSVG += `
+                    <line x1="${px.toFixed(1)}" y1="${yDisc - 4}" x2="${px.toFixed(1)}" y2="${yDisc + 4}" stroke="#059669" stroke-width="1.3"/>
+                    <circle cx="${px.toFixed(1)}" cy="${yDisc}" r="5.5" fill="#10b981" stroke="#ffffff" stroke-width="1.8"/>
+                    <text x="${px.toFixed(1)}" y="${yDisc + 18}" font-size="10.5" font-weight="800" text-anchor="middle" fill="#065f46">${k}</text>
+                `;
+            }
+
+            // Highlight an impossible gap between 1 and 2 (at 1.5) and between 2 and 3
+            const xGap = toX(1.5);
+            const x1 = toX(1);
+            const x2 = toX(2);
+
+            // Build continuous ticks 0..5 and sample decimal callouts
+            let contTicksSVG = '';
+            for (let k = 0; k <= 5; k++) {
+                const px = toX(k);
+                contTicksSVG += `
+                    <line x1="${px.toFixed(1)}" y1="${yCont - 5}" x2="${px.toFixed(1)}" y2="${yCont + 5}" stroke="#1d4ed8" stroke-width="1.2"/>
+                    <text x="${px.toFixed(1)}" y="${yCont + 18}" font-size="9.8" font-weight="700" text-anchor="middle" fill="#1e3a8a">${k}</text>
+                `;
+            }
+
+            // Sample continuous decimal markers
+            const decSamples = [
+                { val: 1.37, label: '1.37' },
+                { val: 2.84, label: '2.842…' },
+                { val: 4.18, label: '4.18' }
+            ];
+            let decSVG = '';
+            decSamples.forEach(d => {
+                const px = toX(d.val);
+                decSVG += `
+                    <line x1="${px.toFixed(1)}" y1="${yCont - 15}" x2="${px.toFixed(1)}" y2="${yCont - 4}" stroke="#2563eb" stroke-width="1.2"/>
+                    <circle cx="${px.toFixed(1)}" cy="${yCont}" r="3" fill="#1d4ed8"/>
+                    <rect x="${(px - 20).toFixed(1)}" y="${yCont - 30}" width="40" height="15" rx="4" fill="#eff6ff" stroke="#93c5fd" stroke-width="0.9"/>
+                    <text x="${px.toFixed(1)}" y="${yCont - 19.5}" font-size="8.3" font-weight="700" text-anchor="middle" fill="#1e40af">${d.label}</text>
+                `;
+            });
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="diagram-svg w-full h-auto block" role="img" aria-label="Number line comparison showing isolated dots at 1, 2, 3, 4, 5 for discrete delivery attempts versus a solid shaded interval for continuous measurements like mass, time, and distance">
+                    <defs>
+                        <linearGradient id="cont-grad" x1="0%" y1="0%" x2="100%" y2="0%">
+                            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0.45"/>
+                            <stop offset="50%" stop-color="#3b82f6" stop-opacity="0.65"/>
+                            <stop offset="100%" stop-color="#2563eb" stop-opacity="0.45"/>
+                        </linearGradient>
+                    </defs>
+
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                    <!-- TOP PANEL: DISCRETE (COUNTED) -->
+                    <rect x="10" y="8" width="${w - 20}" height="86" rx="8" fill="#f0fdf4" fill-opacity="0.55" stroke="#bbf7d0" stroke-width="1"/>
+                    <text x="20" y="24" font-size="10.2" font-weight="800" fill="#065f46">DISCRETE (Counted — Option C: Delivery Attempts)</text>
+
+                    <!-- Faint base line -->
+                    <line x1="${xLeft - 10}" y1="${yDisc}" x2="${xRight + 6}" y2="${yDisc}" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="3,3"/>
+                    <polygon points="${xRight + 13},${yDisc} ${xRight + 5},${yDisc - 3.5} ${xRight + 5},${yDisc + 3.5}" fill="#94a3b8"/>
+
+                    <!-- Impossible Gap Highlight between 1 and 2 -->
+                    <rect x="${(x1 + 7).toFixed(1)}" y="${yDisc - 6}" width="${(x2 - x1 - 14).toFixed(1)}" height="12" rx="3" fill="#fee2e2" fill-opacity="0.8"/>
+                    <text x="${xGap.toFixed(1)}" y="${yDisc + 3.2}" font-size="8.5" font-weight="800" text-anchor="middle" fill="#dc2626">✕</text>
+                    <rect x="${(xGap - 45).toFixed(1)}" y="${yDisc - 29}" width="90" height="15" rx="7" fill="#fef2f2" stroke="#fca5a5" stroke-width="0.9"/>
+                    <text x="${xGap.toFixed(1)}" y="${yDisc - 18.5}" font-size="8.2" font-weight="700" text-anchor="middle" fill="#b91c1c">No 1.5 attempts!</text>
+
+                    <!-- Discrete Dots -->
+                    ${discDotsSVG}
+                    <text x="${(toX(5) + 18).toFixed(1)}" y="${yDisc + 3.5}" font-size="11" font-weight="800" fill="#059669">…</text>
+
+                    <!-- BOTTOM PANEL: CONTINUOUS (MEASURED) -->
+                    <rect x="10" y="106" width="${w - 20}" height="96" rx="8" fill="#eff6ff" fill-opacity="0.55" stroke="#bfdbfe" stroke-width="1"/>
+                    <text x="20" y="122" font-size="10.2" font-weight="800" fill="#1e40af">CONTINUOUS (Measured — Options A, B, D: Mass, Time, Distance)</text>
+
+                    <!-- Shaded unbroken continuous band from 0 to 5.3 -->
+                    <rect x="${x0.toFixed(1)}" y="${yCont - 5}" width="${(xRight - x0).toFixed(1)}" height="10" rx="3" fill="url(#cont-grad)"/>
+                    <line x1="${x0.toFixed(1)}" y1="${yCont}" x2="${xRight + 6}" y2="${yCont}" stroke="#2563eb" stroke-width="2.6"/>
+                    <polygon points="${xRight + 14},${yCont} ${xRight + 5},${yCont - 4} ${xRight + 5},${yCont + 4}" fill="#2563eb"/>
+
+                    <!-- Continuous Ticks & Sample Decimals -->
+                    ${contTicksSVG}
+                    ${decSVG}
+                    <text x="${w / 2}" y="195" font-size="8.6" font-weight="600" text-anchor="middle" fill="#1e3a8a">Every real decimal value in the interval is possible (no gaps!)</text>
+                </svg>
+            `;
+        }
+
+        // Inject the number-line comparison diagram into Step 2
+        document.getElementById('variable-comparison-diagram').innerHTML = createVariableComparisonSVG();
+
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">The <strong>mass of each parcel</strong> is a <strong>continuous</strong> random variable because mass is <em>measured</em>, not counted!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Physical Measurement &amp; The "Rounding Trap"</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Between any two parcel masses — say \\( 2\\text{ kg} \\) and \\( 3\\text{ kg} \\) — a parcel's true mass can take <strong>infinitely many values</strong> on an unbroken continuum:</p>
+                            <div class="text-center font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ 2.4\\text{ kg}, \\quad 2.418\\text{ kg}, \\quad 2.41839\\dots\\text{ kg} \\]
+                            </div>
+                            <p><strong>Watch out for the "Rounding Trap":</strong> Even if a warehouse scale rounds display readings to the nearest gram or \\( 0.1\\text{ kg} \\), the underlying random variable (parcel mass) is still <strong>continuous</strong>.</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quick Test:</strong> If you use a measuring instrument (a scale) rather than counting items one by one, the variable is <em>continuous</em>!
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">The <strong>time taken to complete a delivery route</strong> is a <strong>continuous</strong> random variable because duration flows smoothly without jumps!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Confusing Rounded Clock Readings with Discrete Data</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>A delivery route cannot jump instantaneously from \\( 4\\text{ hours} \\) to \\( 5\\text{ hours} \\) — it must pass through every possible fraction of a second in between:</p>
+                            <div class="text-center font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ t = 4.2736\\dots\\text{ hours} \\quad (\\text{any real value in } t > 0) \\]
+                            </div>
+                            <p><strong>The "Rounding Trap":</strong> Even if a driver's logbook records route times rounded to the nearest minute, <em>time itself</em> is a measured physical quantity and is always classified as <strong>continuous</strong>.</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Compare Wording:</strong> <em>"The time taken…"</em> is measured (<strong>continuous</strong>), whereas <em>"The number of minutes…"</em> or <em>"The number of delivery attempts…"</em> is counted (<strong>discrete</strong>)!
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You spotted that the <strong>number of delivery attempts</strong> is obtained by <strong>counting</strong> distinct whole-number events, making it a discrete random variable:</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-base space-y-2">
+                            <div>\\[ X \\in \\{1, 2, 3, 4, \\dots\\} \\]</div>
+                            <div class="text-sm text-gray-600 border-t pt-2">There are impossible gaps between values (you can never make \\( 1.7 \\) delivery attempts!), whereas mass, time, and distance are all <em>measured</em> continuous quantities.</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, B, and D on the left to review why rounding a physical measurement does not make it discrete, or walk through the solution steps to see the number-line comparison diagram.
+                        </p>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">The <strong>distance travelled by a delivery van each day</strong> is a <strong>continuous</strong> random variable because length/distance is <em>measured</em> along an unbroken path!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Odometer Rounding vs. True Distance</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>As a van drives from \\( 0\\text{ km} \\) to \\( 129\\text{ km} \\), it passes smoothly through every single intermediate distance along the way:</p>
+                            <div class="text-center font-medium bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ d = 128.6419\\dots\\text{ km} \\]
+                            </div>
+                            <p><strong>The "Rounding Trap":</strong> A van's dashboard odometer might display whole kilometres (like \\( 128\\text{ km} \\) or \\( 129\\text{ km} \\)), but rounding a measurement does <em>not</em> turn a continuous random variable into a discrete one!</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Exam Keyword Clue:</strong> Phrases starting with <strong>"The number of…"</strong> (such as <em>"The number of delivery attempts"</em>) almost always signal a <em>counted</em>, <strong>discrete</strong> random variable!
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    b.querySelector('span.absolute').classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    b.querySelector('span.absolute').classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('span.absolute');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

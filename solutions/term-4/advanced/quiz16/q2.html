@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Graphs of Trigonometric Functions</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .graph-svg text {
+            user-select: none;
+        }
+        .math-serif {
+            font-family: 'Times New Roman', Times, serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-drafting-compass text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-4 text-gray-800 font-medium">
+                    The graphs of two trigonometric functions are shown on the number plane below.
+                </p>
+
+                <!-- Given Trigonometric Number Plane Container -->
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 mb-5 flex justify-center">
+                    <div id="trig-plane-problem" class="w-full max-w-[480px]"></div>
+                </div>
+
+                <p class="mb-5 text-gray-800 font-medium">
+                    Which two functions are shown?
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( y = \cos x \text{ and } y = \operatorname{cosec} x \)</span>
+                    </button>
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( y = \cos x \text{ and } y = \tan x \)</span>
+                    </button>
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( y = \sin x \text{ and } y = \tan x \)</span>
+                    </button>
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( y = \sin x \text{ and } y = \sec x \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Identify the Solid Bounded Wave Curve -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Identify the Solid Wave Curve</p>
+                        <p class="text-gray-700 text-sm">The solid curve is a smooth periodic wave bounded between \( y = -1 \) and \( y = 1 \) with period \( 2\pi \). Check its value at \( x = 0 \) and \( x = \frac{\pi}{2} \) to distinguish \( \sin x \) from \( \cos x \):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-center font-medium overflow-x-auto space-y-1.5 text-sm">
+                            <div>Passes through the origin <strong>\( (0, 0) \)</strong> and rises to a peak at <strong>\( \left(\frac{\pi}{2}, 1\right) \)</strong>.</div>
+                            <div class="text-xs text-gray-500">(By contrast, \( y = \cos x \) starts at its peak \( (0, 1) \) and crosses \( (\frac{\pi}{2}, 0) \).)</div>
+                            <div class="text-blue-900 font-bold text-base border-t pt-2">\[ \text{Solid curve: } y = \sin x \]</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Identify the Dashed Curve with Vertical Asymptotes -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Identify the Dashed Curve with Vertical Asymptotes</p>
+                        <p class="text-gray-700 text-sm">The dashed graph consists of strictly increasing branches of period \( \pi \), separated by vertical asymptotes at \( x = -\frac{\pi}{2}, \frac{\pi}{2}, \frac{3\pi}{2}, \frac{5\pi}{2} \) (where \( \cos x = 0 \)):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm font-medium overflow-x-auto text-center space-y-1.5 text-sm">
+                            <div>Crosses the \( x \)-axis at \( -\pi, \; 0, \; \pi, \; 2\pi, \; 3\pi \) (matching the zeros of \( \sin x \)).</div>
+                            <div class="text-xs text-gray-500">(Unlike \( y = \sec x = \frac{1}{\cos x} \), which forms U-shaped branches with \( |y| \ge 1 \) that <em>never</em> cross the \( x \)-axis!)</div>
+                            <div class="text-emerald-800 font-bold text-base border-t pt-2">\[ \text{Dashed curve: } y = \tan x = \frac{\sin x}{\cos x} \]</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Colour-Coded Annotated Comparison Graph -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Visualise How \( y = \sin x \) and \( y = \tan x \) Align</p>
+                        <p class="text-gray-700 text-sm mb-3">Because \( \tan x = \dfrac{\sin x}{\cos x} \), both curves share the exact same \( x \)-intercepts (where \( \sin x = 0 \)), while every peak and trough of \( \sin x \) (\( \pm 1 \), where \( \cos x = 0 \)) aligns with a vertical asymptote of \( \tan x \):</p>
+                        
+                        <!-- Annotated Colour-Coded Graph -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                            <div id="trig-plane-annotated" class="w-full max-w-[460px]"></div>
+                            <div class="flex flex-wrap justify-center gap-3.5 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-blue-600 inline-block mr-1.5"></span>\( y = \sin x \)
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block mr-1.5"></span>\( y = \tan x \)
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-amber-500 inline-block mr-1.5"></span>Shared \( x \)-intercepts
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, the two functions shown are \( y = \sin x \text{ and } y = \tan x \) (Option C).</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore the different options to review how intercepts, boundedness, and vertical asymptotes distinguish \( \sin x \), \( \cos x \), \( \tan x \), and \( \sec x \).</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Builds a crisp inline SVG of y = sin(x) (solid) and y = tan(x) (dashed)
+         * across [-pi, 3*pi] and [-3.3, 3.3].
+         * Modes:
+         *  - 'problem': faithful black-and-white reproduction of the exam diagram,
+         *               including pi/6 x-ticks, 0.2 y-subdivisions, stacked pi/2 fractions,
+         *               vertical dashed asymptotes, and directional arrowheads at every branch tip.
+         *  - 'annotated': colour-coded version highlighting y = sin(x) (blue), y = tan(x) (emerald),
+         *                 shared zeros (amber dots), peaks/troughs at ±1, and asymptotes where cos(x) = 0.
+         */
+        function createTrigPlaneSVG(mode) {
+            const isAnnotated = (mode === 'annotated');
+            const w = 480;
+            const h = isAnnotated ? 295 : 280;
+
+            const xMin = -Math.PI - 0.35;
+            const xMax = 3 * Math.PI + 0.42;
+            const yMax = 3.45;
+            const yMin = -3.45;
+
+            const padL = 14;
+            const padR = 18;
+            const padT = isAnnotated ? 22 : 16;
+            const padB = 14;
+
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+            const toY = (y) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+            const ox = toX(0);
+            const oy = toY(0);
+
+            // Helper to draw a filled directional triangle arrowhead from pFrom -> pTip
+            function filledArrow(pTip, pFrom, color, len = 6.5, wing = 3.3) {
+                const dx = pTip.x - pFrom.x;
+                const dy = pTip.y - pFrom.y;
+                const d = Math.hypot(dx, dy) || 1;
+                const ux = dx / d;
+                const uy = dy / d;
+                const bx = pTip.x - ux * len;
+                const by = pTip.y - uy * len;
+                const px = -uy * wing;
+                const py = ux * wing;
+                return `<polygon points="${pTip.x.toFixed(1)},${pTip.y.toFixed(1)} ${(bx + px).toFixed(1)},${(by + py).toFixed(1)} ${(bx - px).toFixed(1)},${(by - py).toFixed(1)}" fill="${color}"/>`;
+            }
+
+            // 1. Vertical Asymptotes at x = -pi/2, pi/2, 3pi/2, 5pi/2
+            const asymXs = [-0.5 * Math.PI, 0.5 * Math.PI, 1.5 * Math.PI, 2.5 * Math.PI];
+            let asymSVG = '';
+            asymXs.forEach(ax => {
+                const px = toX(ax).toFixed(1);
+                asymSVG += `<line x1="${px}" y1="${toY(3.32).toFixed(1)}" x2="${px}" y2="${toY(-3.32).toFixed(1)}" stroke="${isAnnotated ? '#ef4444' : '#374151'}" stroke-width="${isAnnotated ? '1.2' : '1'}" stroke-dasharray="3.5,2.5" opacity="${isAnnotated ? '0.75' : '1'}"/>`;
+            });
+
+            // 2. X-axis ticks every pi/6 from -pi to 3*pi
+            let ticksSVG = '';
+            for (let k = -6; k <= 18; k++) {
+                if (k === 0) continue;
+                const xv = (k * Math.PI) / 6;
+                const px = toX(xv).toFixed(1);
+                const isMajor = (k % 3 === 0);
+                const tickHalf = isMajor ? 3.5 : 2.3;
+                ticksSVG += `<line x1="${px}" y1="${(oy - tickHalf).toFixed(1)}" x2="${px}" y2="${(oy + tickHalf).toFixed(1)}" stroke="#111827" stroke-width="1"/>`;
+            }
+
+            // 3. Y-axis ticks every 0.2 from -3.2 to 3.2, with integer labels at ±1, ±2, ±3
+            for (let m = -16; m <= 16; m++) {
+                if (m === 0) continue;
+                const yv = m * 0.2;
+                const py = toY(yv).toFixed(1);
+                const isInt = (m % 5 === 0);
+                const tickHalf = isInt ? 3.6 : 2.1;
+                ticksSVG += `<line x1="${(ox - tickHalf).toFixed(1)}" y1="${py}" x2="${(ox + tickHalf).toFixed(1)}" y2="${py}" stroke="#111827" stroke-width="1"/>`;
+                if (isInt && Math.abs(m / 5) <= 3) {
+                    const labelVal = m / 5;
+                    const labelStr = labelVal < 0 ? `−${Math.abs(labelVal)}` : `${labelVal}`;
+                    ticksSVG += `<text x="${(ox - 7).toFixed(1)}" y="${(parseFloat(py) + 3.3).toFixed(1)}" font-size="9.5" class="math-serif" text-anchor="end" fill="#111827">${labelStr}</text>`;
+                }
+            }
+
+            // 4. X-axis radian labels (-pi, -pi/2, pi/2, pi, 3pi/2, 2pi, 5pi/2, 3pi)
+            function stackedFrac(xCoord, numStr, denStr, hasMinus = false) {
+                const px = toX(xCoord);
+                const minusSVG = hasMinus
+                    ? `<text x="${(px - 8).toFixed(1)}" y="${(oy + 19).toFixed(1)}" font-size="9.5" class="math-serif" text-anchor="end" fill="#111827">−</text>`
+                    : '';
+                return `
+                    ${minusSVG}
+                    <text x="${px.toFixed(1)}" y="${(oy + 14).toFixed(1)}" font-size="9.2" class="math-serif" text-anchor="middle" fill="#111827">${numStr}</text>
+                    <line x1="${(px - 5.5).toFixed(1)}" y1="${(oy + 16.5).toFixed(1)}" x2="${(px + 5.5).toFixed(1)}" y2="${(oy + 16.5).toFixed(1)}" stroke="#111827" stroke-width="0.8"/>
+                    <text x="${px.toFixed(1)}" y="${(oy + 25).toFixed(1)}" font-size="9.2" class="math-serif" text-anchor="middle" fill="#111827">${denStr}</text>
+                `;
+            }
+
+            const xLabelsSVG = `
+                <text x="${toX(-Math.PI).toFixed(1)}" y="${(oy + 16).toFixed(1)}" font-size="9.8" class="math-serif" text-anchor="middle" fill="#111827">− π</text>
+                ${stackedFrac(-0.5 * Math.PI, 'π', '2', true)}
+                ${stackedFrac(0.5 * Math.PI, 'π', '2', false)}
+                <text x="${(toX(Math.PI) - 2).toFixed(1)}" y="${(oy + 16).toFixed(1)}" font-size="9.8" class="math-serif" text-anchor="middle" fill="#111827">π</text>
+                ${stackedFrac(1.5 * Math.PI, '3π', '2', false)}
+                <text x="${toX(2 * Math.PI).toFixed(1)}" y="${(oy + 16).toFixed(1)}" font-size="9.8" class="math-serif" text-anchor="middle" fill="#111827">2π</text>
+                ${stackedFrac(2.5 * Math.PI, '5π', '2', false)}
+                <text x="${(toX(3 * Math.PI) + 2).toFixed(1)}" y="${(oy + 16).toFixed(1)}" font-size="9.8" class="math-serif" text-anchor="middle" fill="#111827">3π</text>
+            `;
+
+            // 5. Solid Curve: y = sin(x) across [-pi - 0.22, 3*pi + 0.22]
+            const sinColor = isAnnotated ? '#2563eb' : '#111827';
+            const sinStart = -Math.PI - 0.20;
+            const sinEnd = 3 * Math.PI + 0.20;
+            const sinSteps = 220;
+            const sinPts = [];
+            for (let i = 0; i <= sinSteps; i++) {
+                const x = sinStart + (sinEnd - sinStart) * (i / sinSteps);
+                sinPts.push({ x: toX(x), y: toY(Math.sin(x)) });
+            }
+            const sinPath = 'M ' + sinPts.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' L ');
+            const sinArrows =
+                filledArrow(sinPts[0], sinPts[4], sinColor, 6.8, 3.5) +
+                filledArrow(sinPts[sinPts.length - 1], sinPts[sinPts.length - 5], sinColor, 6.8, 3.5);
+
+            // 6. Dashed Curve: y = tan(x) across 5 branches on [-pi, 3*pi]
+            const tanColor = isAnnotated ? '#059669' : '#111827';
+            const yTanClip = 3.24;
+            const atanClip = Math.atan(yTanClip); // ~1.271 rad from center of branch
+
+            const branches = [
+                { xFrom: -Math.PI - 0.20, xTo: -Math.PI + atanClip, arrowLeft: true,  arrowRight: true  },
+                { xFrom: -atanClip,       xTo: atanClip,            arrowLeft: true,  arrowRight: true  },
+                { xFrom: Math.PI - atanClip, xTo: Math.PI + atanClip, arrowLeft: true, arrowRight: true },
+                { xFrom: 2 * Math.PI - atanClip, xTo: 2 * Math.PI + atanClip, arrowLeft: true, arrowRight: true },
+                { xFrom: 3 * Math.PI - atanClip, xTo: 3 * Math.PI + 0.20, arrowLeft: true, arrowRight: true }
+            ];
+
+            let tanSVG = '';
+            branches.forEach(br => {
+                const bPts = [];
+                const bSteps = 90;
+                for (let i = 0; i <= bSteps; i++) {
+                    const x = br.xFrom + (br.xTo - br.xFrom) * (i / bSteps);
+                    bPts.push({ x: toX(x), y: toY(Math.tan(x)) });
+                }
+                const bPath = 'M ' + bPts.map(p => `${p.x.toFixed(2)},${p.y.toFixed(2)}`).join(' L ');
+                tanSVG += `<path d="${bPath}" fill="none" stroke="${tanColor}" stroke-width="${isAnnotated ? '2.1' : '1.55'}" stroke-dasharray="5.5,3" stroke-linecap="round"/>`;
+                if (br.arrowLeft) {
+                    tanSVG += filledArrow(bPts[0], bPts[4], tanColor, 6.8, 3.5);
+                }
+                if (br.arrowRight) {
+                    tanSVG += filledArrow(bPts[bPts.length - 1], bPts[bPts.length - 5], tanColor, 6.8, 3.5);
+                }
+            });
+
+            // 7. Axes with crisp open-V arrowheads on both ends (matching the exam plane)
+            const xL = toX(xMin + 0.08);
+            const xR = toX(xMax - 0.16);
+            const yT = toY(3.34);
+            const yB = toY(-3.34);
+
+            const axesSVG = `
+                <!-- X-axis -->
+                <line x1="${xL.toFixed(1)}" y1="${oy.toFixed(1)}" x2="${xR.toFixed(1)}" y2="${oy.toFixed(1)}" stroke="#111827" stroke-width="1.2"/>
+                <path d="M ${(xL + 6).toFixed(1)},${(oy - 3.3).toFixed(1)} L ${xL.toFixed(1)},${oy.toFixed(1)} L ${(xL + 6).toFixed(1)},${(oy + 3.3).toFixed(1)}" fill="none" stroke="#111827" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M ${(xR - 6).toFixed(1)},${(oy - 3.3).toFixed(1)} L ${xR.toFixed(1)},${oy.toFixed(1)} L ${(xR - 6).toFixed(1)},${(oy + 3.3).toFixed(1)}" fill="none" stroke="#111827" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="${(xR + 8).toFixed(1)}" y="${(oy + 3.5).toFixed(1)}" font-size="11.5" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">x</text>
+
+                <!-- Y-axis -->
+                <line x1="${ox.toFixed(1)}" y1="${yT.toFixed(1)}" x2="${ox.toFixed(1)}" y2="${yB.toFixed(1)}" stroke="#111827" stroke-width="1.2"/>
+                <path d="M ${(ox - 3.3).toFixed(1)},${(yT + 6).toFixed(1)} L ${ox.toFixed(1)},${yT.toFixed(1)} L ${(ox + 3.3).toFixed(1)},${(yT + 6).toFixed(1)}" fill="none" stroke="#111827" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <path d="M ${(ox - 3.3).toFixed(1)},${(yB - 6).toFixed(1)} L ${ox.toFixed(1)},${yB.toFixed(1)} L ${(ox + 3.3).toFixed(1)},${(yB - 6).toFixed(1)}" fill="none" stroke="#111827" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round"/>
+                <text x="${ox.toFixed(1)}" y="${(yT - 5).toFixed(1)}" font-size="11.5" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">y</text>
+            `;
+
+            // 8. Extra annotations for Worked Solution Step 3
+            let annotationsSVG = '';
+            if (isAnnotated) {
+                // Horizontal bound lines y = 1 and y = -1 for sin(x)
+                const yPos1 = toY(1).toFixed(1);
+                const yNeg1 = toY(-1).toFixed(1);
+                const sharedZeros = [-Math.PI, 0, Math.PI, 2 * Math.PI, 3 * Math.PI];
+                let zeroDotsSVG = '';
+                sharedZeros.forEach(zx => {
+                    zeroDotsSVG += `<circle cx="${toX(zx).toFixed(1)}" cy="${oy.toFixed(1)}" r="4" fill="#f59e0b" stroke="#ffffff" stroke-width="1.4"/>`;
+                });
+
+                // Peaks/troughs of sin(x) where cos(x) = 0 -> tan(x) asymptotes
+                const extrema = [
+                    { x: -0.5 * Math.PI, y: -1 },
+                    { x: 0.5 * Math.PI,  y: 1  },
+                    { x: 1.5 * Math.PI,  y: -1 },
+                    { x: 2.5 * Math.PI,  y: 1  }
+                ];
+                let extremaDotsSVG = '';
+                extrema.forEach(pt => {
+                    extremaDotsSVG += `<circle cx="${toX(pt.x).toFixed(1)}" cy="${toY(pt.y).toFixed(1)}" r="3.8" fill="#2563eb" stroke="#ffffff" stroke-width="1.3"/>`;
+                });
+
+                annotationsSVG = `
+                    <!-- Bounded range bands y = ±1 -->
+                    <line x1="${xL.toFixed(1)}" y1="${yPos1}" x2="${xR.toFixed(1)}" y2="${yPos1}" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
+                    <line x1="${xL.toFixed(1)}" y1="${yNeg1}" x2="${xR.toFixed(1)}" y2="${yNeg1}" stroke="#93c5fd" stroke-width="1" stroke-dasharray="3,3"/>
+
+                    ${zeroDotsSVG}
+                    ${extremaDotsSVG}
+
+                    <!-- Origin Callout Badge -->
+                    <rect x="${(ox + 8).toFixed(1)}" y="${(oy + 27).toFixed(1)}" width="94" height="18" rx="9" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+                    <text x="${(ox + 55).toFixed(1)}" y="${(oy + 39).toFixed(1)}" font-size="8.6" font-weight="800" text-anchor="middle" fill="#92400e">Both pass (0, 0)</text>
+
+                    <!-- Peak & Asymptote Alignment Badge at x = pi/2 -->
+                    <rect x="${(toX(0.5 * Math.PI) + 5).toFixed(1)}" y="${(toY(2.25) - 10).toFixed(1)}" width="106" height="27" rx="6" fill="#fef2f2" stroke="#fca5a5" stroke-width="0.9"/>
+                    <text x="${(toX(0.5 * Math.PI) + 58).toFixed(1)}" y="${(toY(2.25) + 1).toFixed(1)}" font-size="8.3" font-weight="800" text-anchor="middle" fill="#b91c1c">Asymptote x = π/2</text>
+                    <text x="${(toX(0.5 * Math.PI) + 58).toFixed(1)}" y="${(toY(2.25) + 12).toFixed(1)}" font-size="7.8" font-weight="600" text-anchor="middle" fill="#dc2626">(cos x = 0, sin x = 1)</text>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="graph-svg w-full h-auto block" role="img" aria-label="${isAnnotated ? 'Annotated graphs of y = sin x and y = tan x showing shared x-intercepts and vertical asymptotes at odd multiples of pi/2' : 'Number plane showing a solid sine wave and dashed tangent branches from -pi to 3pi'}">
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+                    ${asymSVG}
+                    ${axesSVG}
+                    ${ticksSVG}
+                    ${xLabelsSVG}
+                    ${tanSVG}
+                    <path d="${sinPath}" fill="none" stroke="${sinColor}" stroke-width="${isAnnotated ? '2.3' : '1.65'}" stroke-linecap="round" stroke-linejoin="round"/>
+                    ${sinArrows}
+                    ${annotationsSVG}
+                </svg>
+            `;
+        }
+
+        // Inject both inline SVGs
+        document.getElementById('trig-plane-problem').innerHTML = createTrigPlaneSVG('problem');
+        document.getElementById('trig-plane-annotated').innerHTML = createTrigPlaneSVG('annotated');
+
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">Check where the solid wave crosses the vertical \\( y \\)-axis at \\( x = 0 \\) to decide between \\( y = \\sin x \\) and \\( y = \\cos x \\). You noticed that \\( y = \\operatorname{cosec} x = \\frac{1}{\\sin x} \\) and since you thought the solid wave was \\( y = \\cos x \\) then the dashed curve has <strong>vertical asymptotes</strong> at \\( x = -\\frac{\\pi}{2}, \\frac{\\pi}{2}, \\frac{3\\pi}{2}, \\frac{5\\pi}{2} \\) — however, the shape and intercepts of \\(\\operatorname{cosec} x \\) are completely different!</p>
+
+</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Confusing \\( y = \\sin x\\) with \\( y = \\cos x\\) and incorrectly interpreting Vertical Asymptotes</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Test \\( x = 0 \\) to separate sine and cosine instantly:<p>
+Both \\( y = \\sin x \\) and \\( y = \\cos x \\) are continuous, bounded waves that oscillate strictly between \\( -1 \\) and \\( +1 \\) with <strong>no vertical asymptotes</strong>:</p>
+                            <div class="text-center text-xs xs font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\cos(0) = 1 \\;\\text{(starts at a peak)} \\qquad \\text{vs.} \\qquad \\sin(0) = 0 \\;\\text{(starts at the origin)} \\]
+                            </div>
+                            <p>Because the dashed curve has vertical asymptotes at \\( x = -\\frac{\\pi}{2}, \\frac{\\pi}{2}, \\frac{3\\pi}{2}, \\frac{5\\pi}{2} \\) and passes through \\( (0, 0), (\\pi, 0), (2\\pi, 0) \\), it is <strong>\\( y = \\tan x \\)</strong>, not \\(y = \\operatorname{cosec} x \\).</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Visual Clue:</strong> Vertical asymptotes immediately rule out \\( \\sin x \\) and \\( \\cos x \\) — look for a U-shape for \\(y = \\operatorname{cosec} x \\) or \\( y = \\sec x \\), otherwise it could be \\( y= \\tan x \\) or \\( y= \\cot x \\).
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">You correctly identified the dashed curve as <strong>\\( y = \\tan x \\)</strong>, but check where the solid wave crosses the vertical \\( y \\)-axis at \\( x = 0 \\)!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Confusing \\( y = \\sin x \\) and \\( y = \\cos x \\) at \\( x = 0 \\)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Test \\( x = 0 \\) to separate sine and cosine instantly:</p>
+                            <div class="text-center text-xs xs font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\cos(0) = 1 \\;\\text{(starts at a peak)} \\qquad \\text{vs.} \\qquad \\sin(0) = 0 \\;\\text{(starts at the origin)} \\]
+                            </div>
+                            <p>On the given graph, the solid wave passes right through the origin <strong>\\( (0, 0) \\)</strong> and reaches its maximum of \\( 1 \\) at \\( x = \\frac{\\pi}{2} \\), which is the signature of <strong>\\( y = \\sin x \\)</strong>.</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Origin Test:</strong> Notice how the solid wave and the dashed \\( \\tan x \\) curve cross the origin <em>together</em> at \\( (0, 0) \\) — because \\( \\sin(0) = \\tan(0) = 0 \\)!
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You matched every key graphical feature of both curves cleanly:</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-sm text-left space-y-2">
+                            <div><strong>1. Solid wave \\( (y = \\sin x) \\):</strong> Bounded between \\( -1 \\) and \\( 1 \\), passes through \\( (0, 0) \\), and peaks at \\( \\left(\\frac{\\pi}{2}, 1\\right) \\).</div>
+                            <div><strong>2. Dashed branches \\( (y = \\tan x) \\):</strong> Increasing branches of period \\( \\pi \\), sharing zeros at \\( 0, \\pi, 2\\pi \\) and having vertical asymptotes at odd multiples of \\( \\frac{\\pi}{2} \\).</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, B, and D on the left (especially Option D to compare \\( \\tan x \\) against \\( \\sec x \\)), or walk through the solution steps to view the colour-coded alignment diagram.
+                        </p>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">Great observation! You correctly identified the solid wave as \\( y = \\sin x \\) and noticed that \\( y = \\sec x = \\frac{1}{\\cos x} \\) has the <strong>exact same vertical asymptotes</strong> at \\( x = -\\frac{\\pi}{2}, \\frac{\\pi}{2}, \\frac{3\\pi}{2}, \\frac{5\\pi}{2} \\) — however, the shape and intercepts of \\( \\sec x \\) are completely different!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Confusing \\( y = \\tan x \\) with \\( y = \\sec x \\)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Although both \\( \\tan x = \\frac{\\sin x}{\\cos x} \\) and \\( \\sec x = \\frac{1}{\\cos x} \\) have vertical asymptotes wherever \\( \\cos x = 0 \\), compare their values at \\( x = 0 \\) and their ranges:</p>
+                            <ul class="list-disc list-inside space-y-1.5">
+                                <li><strong>\\( y = \\sec x \\):</strong> Since \\( |\\cos x| \\le 1 \\), \\( |\\sec x| \\ge 1 \\) always! Its graph consists of alternating U-shaped and \\( \\cap \\)-shaped branches that <strong>never cross the \\( x \\)-axis</strong>, with \\( y \\)-intercept \\( (0, 1) \\).</li>
+                                <li><strong>\\( y = \\tan x \\):</strong> Takes all real values \\( (-\\infty, \\infty) \\) and rises straight through the \\( x \\)-axis at \\( (0, 0), (\\pi, 0), (2\\pi, 0) \\).</li>
+                            </ul>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ \\text{At } x = 0: \\quad \\sec(0) = 1 \\neq 0, \\qquad \\text{whereas } \\tan(0) = 0 \\;\\checkmark \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quick Test:</strong> Does the dashed curve cross the \\( x \\)-axis? Yes, at every multiple of \\( \\pi \\)! Since \\( \\sec x = \\frac{1}{\\cos x} \\) can never equal \\( 0 \\), the dashed curve must be \\( y = \\tan x \\).
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    b.querySelector('span.absolute').classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    b.querySelector('span.absolute').classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('span.absolute');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

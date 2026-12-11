@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Exponential Functions &amp; Derivatives</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .graph-svg text {
+            user-select: none;
+        }
+        .math-serif {
+            font-family: 'Times New Roman', Times, serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-drafting-compass text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-4 text-gray-800 font-medium">
+                    The graph of the function \( y = e^{2x} \) is shown.
+                </p>
+
+                <!-- Given Exponential Graph Container -->
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-3 mb-5 flex justify-center">
+                    <div id="exp-graph-problem" class="w-full max-w-[380px]"></div>
+                </div>
+
+                <p class="mb-5 text-gray-800 font-medium">
+                    Which of the following is true at the point \( A \)?
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( f(x) < f'(x) < 0 \)</span>
+                    </button>
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( f'(x) < f(x) < 0 \)</span>
+                    </button>
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 0 < f(x) < f'(x) \)</span>
+                    </button>
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 0 < f'(x) < f(x) \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Evaluate f(x) at Point A (x = 2) -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Evaluate \( f(x) = e^{2x} \) at Point \( A \) (\( x = 2 \))</p>
+                        <p class="text-gray-700 text-sm">An exponential function \( e^{kx} \) is <strong>strictly positive</strong> for every real value of \( x \) (point \( A \) sits clearly above the \( x \)-axis). Substitute \( x = 2 \) into \( f(x) = e^{2x} \):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-center font-medium overflow-x-auto space-y-1.5">
+                            <div>\[ f(2) = e^{2(2)} = e^4 \approx 54.60 \]</div>
+                            <div class="text-blue-900 font-bold text-sm border-t pt-2">
+                                Since \( f(2) = e^4 > 0 \), Options A and B are immediately eliminated!
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Differentiate f(x) = e^(2x) and Compare -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Differentiate \( f(x) = e^{2x} \) and Compare \( f(2) \) with \( f'(2) \)</p>
+                        <p class="text-gray-700 text-sm">Apply the exponential differentiation rule \( \dfrac{d}{dx}\big(e^{kx}\big) = ke^{kx} \) (multiplying by the inner derivative \( 2 \)):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm font-medium overflow-x-auto text-center space-y-2">
+                            <div>\[ f'(x) = 2e^{2x} \]</div>
+                            <div class="border-t pt-2">\[ f'(2) = 2e^{2(2)} = 2e^4 \approx 109.20 \]</div>
+                            <div class="text-blue-900 font-bold text-base border-t pt-2">
+                                \[ 0 < e^4 < 2e^4 \implies 0 < f(x) < f'(x) \text{ at point } A \]
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Annotated Comparison Graph of f(x) and f'(x) -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Visualise \( f(x) = e^{2x} \) vs. \( f'(x) = 2e^{2x} \) at \( x = 2 \)</p>
+                        <p class="text-gray-700 text-sm mb-3">Because \( f'(x) = 2f(x) \), the derivative curve sits at <strong>twice the height</strong> of \( f(x) \) for every \( x \) — so at \( x = 2 \), the tangent gradient \( 2e^4 \) is double the height \( e^4 \) of point \( A \):</p>
+                        
+                        <!-- Annotated Comparison Graph -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                            <div id="exp-graph-annotated" class="w-full max-w-[380px]"></div>
+                            <div class="flex flex-wrap justify-center gap-3.5 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-blue-600 inline-block mr-1.5"></span>\( f(x) = e^{2x} \)
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 border-t-2 border-dashed border-emerald-600 inline-block mr-1.5"></span>\( f'(x) = 2e^{2x} \)
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-amber-500 inline-block mr-1.5"></span>Tangent at \( A \) (slope \( = 2e^4 \))
+                                </span>
+                            </div>
+                        </div>
+
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, \( 0 < f(x) < f'(x) \) is true at point \( A \) (Option C).</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore the different options to review how positivity, Chain Rule differentiation, and integration-vs-differentiation affect \( y = e^{2x} \).</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Builds crisp inline SVGs for the y = e^(2x) problem.
+         * Note: Like standard textbook/exam sketches, a gentle exponential growth rate
+         * is used for visual clarity so the y-intercept and point A at x = 2 are both
+         * clearly readable without extreme vertical squashing.
+         * Modes:
+         *  - 'problem': faithful black-and-white reproduction of the exam diagram with
+         *               axes, origin O, point A on the curve, and dashed line to x = 2.
+         *  - 'annotated': plots both f(x) = e^(2x) (blue) and f'(x) = 2e^(2x) (emerald dashed)
+         *                 along with the tangent line at A, showing 0 < e^4 < 2e^4.
+         */
+        function createExpDerivativeSVG(mode) {
+            if (mode === 'problem') {
+                const w = 380;
+                const h = 240;
+                const ox = 114;
+                const oy = 198;
+                const scaleX = 52; // 1 x-unit = 52px -> x = 2 is at 218px
+
+                // Smooth visual exponential curve y_vis(x) = 4.2 * exp(1.38 * x) (in pixels above x-axis)
+                // At x = 0: 4.2px above axis; at x = 2: ~66px; at x = 2.32: ~103px
+                const yPix = (x) => oy - 6.2 * Math.exp(1.26 * x);
+                const xPix = (x) => ox + x * scaleX;
+
+                const pts = [];
+                const xStart = -1.75;
+                const xEnd = 2.34;
+                const steps = 120;
+                for (let i = 0; i <= steps; i++) {
+                    const x = xStart + (xEnd - xStart) * (i / steps);
+                    pts.push(`${xPix(x).toFixed(2)},${yPix(x).toFixed(2)}`);
+                }
+                const curvePath = `M ${pts.join(' L ')}`;
+
+                const ax = xPix(2);
+                const ay = yPix(2);
+
+                const xAxisRight = 342;
+                const yAxisTop = 22;
+
+                return `
+                    <svg viewBox="0 0 ${w} ${h}" class="graph-svg w-full h-auto block" role="img" aria-label="Graph of y = e^(2x) showing point A on the curve directly above x = 2">
+                        <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                        <!-- X-axis with filled arrowhead on positive end -->
+                        <line x1="18" y1="${oy}" x2="${xAxisRight}" y2="${oy}" stroke="#111827" stroke-width="1.2"/>
+                        <polygon points="${xAxisRight + 10},${oy} ${xAxisRight - 1},${oy - 3.6} ${xAxisRight - 1},${oy + 3.6}" fill="#111827"/>
+                        <text x="${xAxisRight + 6}" y="${oy + 16}" font-size="15" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">x</text>
+
+                        <!-- Y-axis with filled arrowhead on positive end -->
+                        <line x1="${ox}" y1="${oy + 24}" x2="${ox}" y2="${yAxisTop}" stroke="#111827" stroke-width="1.2"/>
+                        <polygon points="${ox},${yAxisTop - 10} ${ox - 3.6},${yAxisTop + 1} ${ox + 3.6},${yAxisTop + 1}" fill="#111827"/>
+                        <text x="${ox - 11}" y="${yAxisTop - 2}" font-size="15" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">y</text>
+
+                        <!-- Origin O -->
+                        <text x="${ox - 11}" y="${oy + 18}" font-size="15" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">O</text>
+
+                        <!-- Dashed vertical drop line from Point A to x = 2 -->
+                        <line x1="${ax.toFixed(1)}" y1="${ay.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${oy}" stroke="#374151" stroke-width="1.15" stroke-dasharray="4.5,3.5"/>
+                        <text x="${ax.toFixed(1)}" y="${oy + 18}" font-size="15" class="math-serif" text-anchor="middle" fill="#111827">2</text>
+
+                        <!-- Curve y = e^(2x) -->
+                        <path d="${curvePath}" fill="none" stroke="#111827" stroke-width="1.5" stroke-linecap="round"/>
+
+                        <!-- Point A -->
+                        <circle cx="${ax.toFixed(1)}" cy="${ay.toFixed(1)}" r="3.4" fill="#111827"/>
+                        <text x="${(ax + 11).toFixed(1)}" y="${(ay + 5).toFixed(1)}" font-size="15" font-style="italic" class="math-serif" text-anchor="middle" fill="#111827">A</text>
+                    </svg>
+                `;
+            }
+
+            // Annotated comparison graph for Step 3 showing f(x) = e^(2x), f'(x) = 2e^(2x) (exact 2x vertical height!),
+            // and the tangent at A
+            const w = 380;
+            const h = 258;
+            const ox = 88;
+            const oy = 216;
+            const scaleX = 64; // 1 x-unit = 64px -> x = 2 is at 216px
+
+            // Visual height function h_f(x) = 5.2 * exp(1.22 * x) pixels; h_f'(x) = 2 * h_f(x) (exact 2:1 ratio!)
+            // At x = 2: h_f(2) = 5.2 * exp(2.44) ≈ 59.6px; h_f'(2) = 2 * 59.6 ≈ 119.2px
+            const kVis = 1.22;
+            const baseH = 5.2;
+            const xPix = (x) => ox + x * scaleX;
+            const yFuncPix = (x) => oy - baseH * Math.exp(kVis * x);
+            const yDerivPix = (x) => oy - 2 * baseH * Math.exp(kVis * x);
+
+            // Sample f(x) = e^(2x) from x = -1.1 to x = 2.45
+            const fPts = [];
+            const steps = 120;
+            for (let i = 0; i <= steps; i++) {
+                const x = -1.1 + (2.45 - (-1.1)) * (i / steps);
+                fPts.push(`${xPix(x).toFixed(2)},${yFuncPix(x).toFixed(2)}`);
+            }
+            const fPath = `M ${fPts.join(' L ')}`;
+
+            // Sample f'(x) = 2e^(2x) from x = -1.1 to x = 2.25 (clips cleanly near top)
+            const dPts = [];
+            for (let i = 0; i <= steps; i++) {
+                const x = -1.1 + (2.25 - (-1.1)) * (i / steps);
+                dPts.push(`${xPix(x).toFixed(2)},${yDerivPix(x).toFixed(2)}`);
+            }
+            const dPath = `M ${dPts.join(' L ')}`;
+
+            const ax = xPix(2);
+            const ayF = yFuncPix(2);     // (2, e^4)
+            const ayD = yDerivPix(2);    // (2, 2e^4) — exact double height above x-axis!
+
+            // Visual tangent line to f(x) at x = 2: dy_pix / dx_pix = -(baseH * kVis * exp(2*kVis)) / scaleX
+            const slopePix = -(baseH * kVis * Math.exp(2 * kVis)) / scaleX;
+            const tanX1 = ax - 38;
+            const tanY1 = ayF + slopePix * (tanX1 - ax);
+            const tanX2 = ax + 28;
+            const tanY2 = ayF + slopePix * (tanX2 - ax);
+
+            const xAxisRight = 350;
+            const yAxisTop = 20;
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="graph-svg w-full h-auto block" role="img" aria-label="Annotated comparison of f(x) = e^(2x) and f'(x) = 2e^(2x) at x = 2 showing 0 < e^4 < 2e^4">
+                    <defs>
+                        <marker id="dbl-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                        </marker>
+                    </defs>
+
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                    <!-- Horizontal dashed guides from y-axis to (2, e^4) and (2, 2e^4) -->
+                    <line x1="${ox}" y1="${ayF.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ayF.toFixed(1)}" stroke="#93c5fd" stroke-width="1.2" stroke-dasharray="3,2.5"/>
+                    <line x1="${ox}" y1="${ayD.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${ayD.toFixed(1)}" stroke="#6ee7b7" stroke-width="1.2" stroke-dasharray="3,2.5"/>
+
+                    <!-- Y-axis level badges: 0 < e^4 < 2e^4 -->
+                    <rect x="26" y="${(ayF - 9).toFixed(1)}" width="54" height="18" rx="5" fill="#eff6ff" stroke="#93c5fd" stroke-width="1"/>
+                    <text x="53" y="${(ayF + 3.2).toFixed(1)}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#1d4ed8">f(2) = e⁴</text>
+
+                    <rect x="18" y="${(ayD - 9).toFixed(1)}" width="62" height="18" rx="5" fill="#ecfdf5" stroke="#6ee7b7" stroke-width="1"/>
+                    <text x="49" y="${(ayD + 3.2).toFixed(1)}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#065f46">f′(2) = 2e⁴</text>
+
+                    <!-- Vertical dashed guide at x = 2 -->
+                    <line x1="${ax.toFixed(1)}" y1="${ayD.toFixed(1)}" x2="${ax.toFixed(1)}" y2="${oy}" stroke="#cbd5e1" stroke-width="1.3" stroke-dasharray="4,3"/>
+                    <text x="${ax.toFixed(1)}" y="${oy + 16}" font-size="11.5" font-weight="800" text-anchor="middle" fill="#1e293b">2</text>
+
+                    <!-- Axes -->
+                    <line x1="18" y1="${oy}" x2="${xAxisRight}" y2="${oy}" stroke="#334155" stroke-width="1.25"/>
+                    <polygon points="${xAxisRight + 8},${oy} ${xAxisRight},${oy - 3.5} ${xAxisRight},${oy + 3.5}" fill="#334155"/>
+                    <text x="${xAxisRight + 6}" y="${oy + 15}" font-size="13" font-style="italic" class="math-serif" text-anchor="middle" fill="#334155">x</text>
+
+                    <line x1="${ox}" y1="${oy + 20}" x2="${ox}" y2="${yAxisTop}" stroke="#334155" stroke-width="1.25"/>
+                    <polygon points="${ox},${yAxisTop - 8} ${ox - 3.5},${yAxisTop} ${ox + 3.5},${yAxisTop}" fill="#334155"/>
+                    <text x="${ox - 10}" y="${yAxisTop - 1}" font-size="13" font-style="italic" class="math-serif" text-anchor="middle" fill="#334155">y</text>
+                    <text x="${ox - 9}" y="${oy + 14}" font-size="11" font-weight="700" text-anchor="middle" fill="#475569">0</text>
+
+                    <!-- Derivative Curve f'(x) = 2e^(2x) (emerald dashed) -->
+                    <path d="${dPath}" fill="none" stroke="#059669" stroke-width="2.1" stroke-dasharray="5.5,3.5" stroke-linecap="round"/>
+                    <text x="${(xPix(1.58) - 6).toFixed(1)}" y="${(yDerivPix(1.58) - 8).toFixed(1)}" font-size="9.8" font-weight="800" text-anchor="end" fill="#047857">f′(x) = 2e²ˣ</text>
+
+                    <!-- Tangent line at A (amber) -->
+                    <line x1="${tanX1.toFixed(1)}" y1="${tanY1.toFixed(1)}" x2="${tanX2.toFixed(1)}" y2="${tanY2.toFixed(1)}" stroke="#f59e0b" stroke-width="2.3" stroke-linecap="round"/>
+
+                    <!-- Function Curve f(x) = e^(2x) (solid blue) -->
+                    <path d="${fPath}" fill="none" stroke="#2563eb" stroke-width="2.4" stroke-linecap="round"/>
+                    <text x="${(xPix(1.25)).toFixed(1)}" y="${(yFuncPix(1.25) + 16).toFixed(1)}" font-size="9.8" font-weight="800" text-anchor="middle" fill="#1d4ed8">f(x) = e²ˣ</text>
+
+                    <!-- Upward ×2 arrow from (2, e^4) to (2, 2e^4) -->
+                    <line x1="${(ax + 12).toFixed(1)}" y1="${(ayF - 4).toFixed(1)}" x2="${(ax + 12).toFixed(1)}" y2="${(ayD + 6).toFixed(1)}" stroke="#059669" stroke-width="1.8" marker-end="url(#dbl-arrow)"/>
+                    <rect x="${(ax + 18).toFixed(1)}" y="${((ayF + ayD) / 2 - 9).toFixed(1)}" width="32" height="17" rx="8" fill="#d1fae5" stroke="#10b981" stroke-width="1"/>
+                    <text x="${(ax + 34).toFixed(1)}" y="${((ayF + ayD) / 2 + 2.5).toFixed(1)}" font-size="9.5" font-weight="800" text-anchor="middle" fill="#065f46">× 2</text>
+
+                    <!-- Point A (2, e^4) and Derivative Point (2, 2e^4) -->
+                    <circle cx="${ax.toFixed(1)}" cy="${ayF.toFixed(1)}" r="4.6" fill="#2563eb" stroke="#ffffff" stroke-width="1.5"/>
+                    <rect x="${(ax + 16).toFixed(1)}" y="${(ayF - 8).toFixed(1)}" width="62" height="18" rx="6" fill="#eff6ff" stroke="#3b82f6" stroke-width="1"/>
+                    <text x="${(ax + 47).toFixed(1)}" y="${(ayF + 4).toFixed(1)}" font-size="9.2" font-weight="800" text-anchor="middle" fill="#1e40af">A (2, e⁴)</text>
+
+                    <circle cx="${ax.toFixed(1)}" cy="${ayD.toFixed(1)}" r="4.6" fill="#10b981" stroke="#ffffff" stroke-width="1.5"/>
+                    <rect x="${(ax + 16).toFixed(1)}" y="${(ayD - 9).toFixed(1)}" width="66" height="18" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+                    <text x="${(ax + 49).toFixed(1)}" y="${(ayD + 3).toFixed(1)}" font-size="9.2" font-weight="800" text-anchor="middle" fill="#065f46">(2, 2e⁴)</text>
+
+                    <!-- Summary Inequality Pill in bottom-right -->
+                    <rect x="234" y="226" width="134" height="21" rx="10" fill="#d1fae5" stroke="#10b981" stroke-width="1.1"/>
+                    <text x="301" y="239.5" font-size="9.5" font-weight="800" text-anchor="middle" fill="#065f46">0 &lt; e⁴ &lt; 2e⁴  ✓</text>
+                </svg>
+            `;
+        }
+
+        // Inject both inline SVGs
+        document.getElementById('exp-graph-problem').innerHTML = createExpDerivativeSVG('problem');
+        document.getElementById('exp-graph-annotated').innerHTML = createExpDerivativeSVG('annotated');
+
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">You got the order \\( f(x) < f'(x) \\) right, but Option A states that <strong>both \\( f(x) \\) and \\( f'(x) \\) are negative (\\( < 0 \\))</strong> — look closely at the graph at point \\( A \\)!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Thinking \\( f(x) \\) and \\( f'(x) \\) Are Negative</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Read the two signs directly off the diagram at point \\( A \\) (\\( x = 2 \\)):</p>
+                            <ul class="list-disc list-inside space-y-1.5">
+                                <li><strong>Height \\( f(x) \\):</strong> Point \\( A \\) sits clearly <em>above</em> the \\( x \\)-axis, because \\( e^{2x} > 0 \\) for every real \\( x \\) (\\( f(2) = e^4 > 0 \\)).</li>
+                                <li><strong>Gradient \\( f'(x) \\):</strong> Moving from left to right through \\( A \\), the curve rises steeply upward, so its tangent gradient is <em>positive</em> (\\( f'(2) = 2e^4 > 0 \\)).</li>
+                            </ul>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ 0 < e^4 < 2e^4 \\implies 0 < f(x) < f'(x) \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Visual Sense Check:</strong> Any point above the \\( x \\)-axis has \\( f(x) > 0 \\), and any curve sloping uphill left-to-right has \\( f'(x) > 0 \\) — eliminating both A and B in two seconds!
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">This option combines <strong>two</strong> misconceptions: treating both \\( f(x) \\) and \\( f'(x) \\) as <strong>negative</strong>, and ordering \\( f'(x) < f(x) \\)!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Sign Confusion on \\( e^{2x} \\) and Its Derivative</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Check the actual values at \\( x = 2 \\):</p>
+                            <div class="text-center font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ f(2) = e^4 \\approx +54.6 > 0 \\qquad \\text{and} \\qquad f'(2) = 2e^4 \\approx +109.2 > 0 \\]
+                            </div>
+                            <p>Because both values are positive and \\( 2e^4 \\) is double \\( e^4 \\), the true inequality is:</p>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ 0 < f(x) < f'(x) \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Exponential Fact:</strong> \\( e^{\\text{anything}} \\) is <em>never</em> zero or negative — its graph is \\( 100\\% \\) above the \\( x \\)-axis!
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You recognised that both the function value and gradient are positive at \\( A \\), and applied the Chain Rule \\( \\frac{d}{dx}(e^{2x}) = 2e^{2x} \\) cleanly:</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-base space-y-2">
+                            <div>\\[ \\text{At } x = 2: \\quad f(2) = e^4 > 0 \\quad \\text{and} \\quad f'(2) = 2e^4 > 0 \\]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\\[ 0 < e^4 < 2e^4 \\implies 0 < f(x) < f'(x) \\]</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, B, and D on the left (especially Option D for the classic differentiation-vs-integration trap!), or walk through the solution steps to view the comparison graph.
+                        </p>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">You spotted that both \\( f(x) > 0 \\) and \\( f'(x) > 0 \\) at point \\( A \\), but you reversed their sizes — likely by <strong>dividing by \\( 2 \\)</strong> instead of <strong>multiplying by \\( 2 \\)</strong> when differentiating \\( e^{2x} \\)!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Confusing Differentiation with Integration of \\( e^{kx} \\)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Compare the two calculus rules for \\( e^{2x} \\):</p>
+                            <div class="text-center font-medium bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ \\text{Integration (anti-derivative): } \\int e^{2x}\\,dx = \\frac{1}{2}e^{2x} + C \\]
+                            </div>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ \\text{Differentiation (Chain Rule): } f'(x) = \\frac{d}{dx}\\big(e^{2x}\\big) = 2e^{2x} \\]
+                            </div>
+                            <p>Because differentiating <strong>multiplies</strong> by \\( 2 \\), at \\( x = 2 \\) we have \\( f'(2) = 2e^4 \\), which is <em>twice as large</em> as \\( f(2) = e^4 \\) — so \\( 0 < f(x) < f'(x) \\)!</p>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Rule Check:</strong> Differentiating \\( e^{kx} \\) <em>multiplies</em> by \\( k \\) (\\( ke^{kx} \\)); integrating \\( e^{kx} \\) <em>divides</em> by \\( k \\) (\\( \\frac{1}{k}e^{kx} \\)). (Note: \\( 0 < f'(x) < f(x) \\) would hold for \\( y = e^{0.5x} \\), not \\( y = e^{2x} \\)!)
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    b.querySelector('span.absolute').classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    b.querySelector('span.absolute').classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('span.absolute');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

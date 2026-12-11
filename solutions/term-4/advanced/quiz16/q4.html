@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Composite Functions &amp; Domain Restrictions</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .graph-svg text {
+            user-select: none;
+        }
+        .math-serif {
+            font-family: 'Times New Roman', Times, serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-drafting-compass text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-3 text-gray-800 font-medium">
+                    Consider two functions \( f(x) = 9 - x^2 \) and \( g(x) = \sqrt{x} \).
+                </p>
+                <p class="mb-6 text-gray-800 font-medium">
+                    What is the equation of the composite function \( f\big(g(x)\big) \)?
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( f\big(g(x)\big) = 9 - x, \; x \ge 0 \)</span>
+                    </button>
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( f\big(g(x)\big) = \sqrt{9 - x^2} \)</span>
+                    </button>
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( f\big(g(x)\big) = 9 - x \)</span>
+                    </button>
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( f\big(g(x)\big) = (9 - x)\sqrt{x} \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Substitute Inner Function g(x) into Outer Function f(x) -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Substitute the Inner Function \( g(x) \) into \( f(x) \)</p>
+                        <p class="text-gray-700 text-sm">In \( f\big(g(x)\big) \), \( g(x) = \sqrt{x} \) is the <strong>inner</strong> function and \( f(x) = 9 - x^2 \) is the <strong>outer</strong> function. Replace every \( x \) in \( f(x) \) with \( \big(\sqrt{x}\big) \):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-center font-medium overflow-x-auto space-y-2">
+                            <div>\[ f\big(g(x)\big) = f\big(\sqrt{x}\big) = 9 - \big(\sqrt{x}\big)^2 \]</div>
+                            <div class="text-blue-900 font-bold text-lg border-t pt-2">\[ f\big(g(x)\big) = 9 - x \]</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Check the Domain Restriction from the Inner Function -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Preserve the Domain Restriction of the Inner Function</p>
+                        <p class="text-gray-700 text-sm mb-2">Even though \( 9 - x \) looks like it accepts all real numbers, any input \( x \) must pass through \( g(x) = \sqrt{x} \) <strong>first</strong>!</p>
+                        
+                        <!-- Function Machine Flow Pill -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm my-2 flex flex-wrap items-center justify-center gap-2 text-xs sm:text-sm font-semibold">
+                            <span class="px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 text-rose-800">Input \( x \ge 0 \)</span>
+                            <i class="fas fa-arrow-right text-gray-400"></i>
+                            <span class="px-2.5 py-1 rounded-lg bg-blue-50 border border-blue-200 text-blue-800">\( g(x) = \sqrt{x} \)</span>
+                            <i class="fas fa-arrow-right text-gray-400"></i>
+                            <span class="px-2.5 py-1 rounded-lg bg-indigo-50 border border-indigo-200 text-indigo-800">\( f(u) = 9 - u^2 \)</span>
+                            <i class="fas fa-arrow-right text-gray-400"></i>
+                            <span class="px-2.5 py-1 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-800">\( 9 - x \; (x \ge 0) \)</span>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 mt-2 shadow-sm font-medium overflow-x-auto text-center space-y-1">
+                            <div class="text-sm text-gray-600">Since \( \sqrt{x} \) is only defined for \( x \ge 0 \) (in the real numbers):</div>
+                            <div class="text-blue-900 font-bold text-base">\[ \text{Domain of } f\big(g(x)\big): \quad x \ge 0 \]</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Coordinate Graph of the Restricted Ray -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Visualise the Restricted Ray \( y = 9 - x, \; x \ge 0 \)</p>
+                        <p class="text-gray-700 text-sm mb-3">Because \( x < 0 \) is excluded by \( g(x) = \sqrt{x} \), the graph of \( f\big(g(x)\big) \) is <strong>not</strong> a full infinite line — it is a half-line (ray) starting at the solid endpoint \( (0, 9) \) and sloping downward through \( (9, 0) \):</p>
+                        
+                        <!-- Inline SVG Coordinate Graph -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center">
+                            <div id="composite-graph-diagram" class="w-full max-w-[355px]"></div>
+                            <div class="flex flex-wrap justify-center gap-4 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 bg-emerald-600 inline-block mr-1.5"></span>Valid ray \( y = 9 - x \; (x \ge 0) \)
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-3.5 h-0.5 border-t-2 border-dashed border-rose-400 inline-block mr-1.5"></span>Excluded (\( x < 0 \), \( \sqrt{x} \) undefined)
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-3 shadow-sm overflow-x-auto text-center">
+                            <div class="text-green-700 font-bold text-xl">\[ f\big(g(x)\big) = 9 - x, \; x \ge 0 \]</div>
+                        </div>
+                        <p class="mt-2 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, Option A is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore the different options to uncover common traps with order of composition, squaring radicals, domain restrictions, and function notation.</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Builds a crisp inline SVG coordinate graph showing the composite function
+         * y = f(g(x)) = 9 - x for x >= 0 as a solid emerald ray starting at the
+         * closed endpoint (0, 9) and passing through (9, 0), with the excluded
+         * negative branch (x < 0) drawn dashed in rose over a shaded forbidden region.
+         */
+        function createCompositeGraphSVG() {
+            const w = 355;
+            const h = 235;
+            const padL = 24;
+            const padR = 22;
+            const padT = 18;
+            const padB = 22;
+
+            // Coordinate window: x in [-4.2, 12.2], y in [-3.5, 12.5]
+            const xMin = -4.2, xMax = 12.2;
+            const yMin = -3.5, yMax = 12.5;
+            const plotW = w - padL - padR;
+            const plotH = h - padT - padB;
+
+            const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+            const toY = (y) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+            const ox = toX(0);
+            const oy = toY(0);
+
+            // Gridlines & ticks at multiples of 3
+            let gridSVG = '';
+            const xTicks = [-3, 3, 6, 9];
+            xTicks.forEach(xv => {
+                const px = toX(xv);
+                const isNine = (xv === 9);
+                gridSVG += `
+                    <line x1="${px.toFixed(1)}" y1="${padT}" x2="${px.toFixed(1)}" y2="${h - padB}" stroke="#f1f5f9" stroke-width="1"/>
+                    <line x1="${px.toFixed(1)}" y1="${(oy - 3).toFixed(1)}" x2="${px.toFixed(1)}" y2="${(oy + 3).toFixed(1)}" stroke="#475569" stroke-width="1.15"/>
+                    <text x="${px.toFixed(1)}" y="${(oy + 14).toFixed(1)}" font-size="9.5" font-weight="${isNine ? '800' : '600'}" text-anchor="middle" fill="${isNine ? '#065f46' : '#64748b'}">${xv}</text>
+                `;
+            });
+
+            const yTicks = [-3, 3, 6, 9, 12];
+            yTicks.forEach(yv => {
+                const py = toY(yv);
+                const isNine = (yv === 9);
+                gridSVG += `
+                    <line x1="${padL}" y1="${py.toFixed(1)}" x2="${w - padR}" y2="${py.toFixed(1)}" stroke="#f1f5f9" stroke-width="1"/>
+                    <line x1="${(ox - 3).toFixed(1)}" y1="${py.toFixed(1)}" x2="${(ox + 3).toFixed(1)}" y2="${py.toFixed(1)}" stroke="#475569" stroke-width="1.15"/>
+                    <text x="${(ox - 7).toFixed(1)}" y="${(py + 3.3).toFixed(1)}" font-size="9.5" font-weight="${isNine ? '800' : '600'}" text-anchor="end" fill="${isNine ? '#065f46' : '#64748b'}">${yv}</text>
+                `;
+            });
+
+            // Endpoints for the excluded ray (x from -3.2 to 0) and valid ray (x from 0 to 11.6)
+            const pExcl = { x: toX(-3.2), y: toY(9 - (-3.2)) }; // (-3.2, 12.2)
+            const pStart = { x: toX(0), y: toY(9) };            // (0, 9)
+            const pXInt = { x: toX(9), y: toY(0) };             // (9, 0)
+            const pEnd = { x: toX(11.6), y: toY(9 - 11.6) };    // (11.6, -2.6)
+
+            // Directional arrowhead at pEnd along the valid ray
+            const dx = pEnd.x - pStart.x;
+            const dy = pEnd.y - pStart.y;
+            const len = Math.hypot(dx, dy) || 1;
+            const ux = dx / len, uy = dy / len;
+            const bx = pEnd.x - ux * 8, by = pEnd.y - uy * 8;
+            const wx = -uy * 4, wy = ux * 4;
+            const rayArrow = `<polygon points="${pEnd.x.toFixed(1)},${pEnd.y.toFixed(1)} ${(bx + wx).toFixed(1)},${(by + wy).toFixed(1)} ${(bx - wx).toFixed(1)},${(by - wy).toFixed(1)}" fill="#059669"/>`;
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="graph-svg w-full h-auto block" role="img" aria-label="Graph of composite function f(g(x)) = 9 - x for x >= 0 showing solid ray starting at (0, 9) and passing through (9, 0), with excluded x < 0 branch dashed">
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                    <!-- Soft rose shading for excluded domain x < 0 -->
+                    <rect x="${padL}" y="${padT}" width="${(ox - padL).toFixed(1)}" height="${plotH}" fill="#fff1f2" fill-opacity="0.6"/>
+
+                    ${gridSVG}
+
+                    <!-- Axes -->
+                    <line x1="${padL - 4}" y1="${oy.toFixed(1)}" x2="${w - padR + 4}" y2="${oy.toFixed(1)}" stroke="#334155" stroke-width="1.25"/>
+                    <polygon points="${w - padR + 10},${oy.toFixed(1)} ${w - padR + 3},${(oy - 3.3).toFixed(1)} ${w - padR + 3},${(oy + 3.3).toFixed(1)}" fill="#334155"/>
+                    <text x="${w - padR + 8}" y="${(oy + 14).toFixed(1)}" font-size="11.5" font-style="italic" class="math-serif" text-anchor="middle" fill="#334155">x</text>
+
+                    <line x1="${ox.toFixed(1)}" y1="${h - padB + 4}" x2="${ox.toFixed(1)}" y2="${padT - 2}" stroke="#334155" stroke-width="1.25"/>
+                    <polygon points="${ox.toFixed(1)},${padT - 8} ${(ox - 3.3).toFixed(1)},${padT - 1} ${(ox + 3.3).toFixed(1)},${padT - 1}" fill="#334155"/>
+                    <text x="${(ox - 10).toFixed(1)}" y="${padT + 1}" font-size="11.5" font-style="italic" class="math-serif" text-anchor="middle" fill="#334155">y</text>
+                    <text x="${(ox - 7).toFixed(1)}" y="${(oy + 13).toFixed(1)}" font-size="9" font-weight="600" text-anchor="end" fill="#64748b">0</text>
+
+                    <!-- Excluded Negative Branch (x < 0) -->
+                    <line x1="${pExcl.x.toFixed(1)}" y1="${pExcl.y.toFixed(1)}" x2="${pStart.x.toFixed(1)}" y2="${pStart.y.toFixed(1)}" stroke="#fb7185" stroke-width="2" stroke-dasharray="5,3.5" stroke-linecap="round"/>
+
+                    <!-- Excluded Domain Badge in Quadrant II -->
+                    <rect x="28" y="${(toY(5.6) - 14).toFixed(1)}" width="66" height="27" rx="6" fill="#ffe4e6" stroke="#fda4af" stroke-width="1"/>
+                    <text x="61" y="${(toY(5.6) - 3).toFixed(1)}" font-size="8.4" font-weight="800" text-anchor="middle" fill="#9f1239">x &lt; 0</text>
+                    <text x="61" y="${(toY(5.6) + 8).toFixed(1)}" font-size="7.8" font-weight="700" text-anchor="middle" fill="#be123c">√x undefined</text>
+
+                    <!-- Valid Composite Ray y = 9 - x for x >= 0 -->
+                    <line x1="${pStart.x.toFixed(1)}" y1="${pStart.y.toFixed(1)}" x2="${pEnd.x.toFixed(1)}" y2="${pEnd.y.toFixed(1)}" stroke="#059669" stroke-width="2.7" stroke-linecap="round"/>
+                    ${rayArrow}
+
+                    <!-- Solid Closed Endpoint at (0, 9) & x-intercept (9, 0) -->
+                    <circle cx="${pStart.x.toFixed(1)}" cy="${pStart.y.toFixed(1)}" r="5" fill="#10b981" stroke="#ffffff" stroke-width="1.8"/>
+                    <rect x="${(pStart.x + 10).toFixed(1)}" y="${(pStart.y - 20).toFixed(1)}" width="92" height="19" rx="9" fill="#ecfdf5" stroke="#10b981" stroke-width="1.1"/>
+                    <text x="${(pStart.x + 56).toFixed(1)}" y="${(pStart.y - 7.5).toFixed(1)}" font-size="9" font-weight="800" text-anchor="middle" fill="#065f46">Start (0, 9)  [x ≥ 0]</text>
+
+                    <circle cx="${pXInt.x.toFixed(1)}" cy="${pXInt.y.toFixed(1)}" r="4.2" fill="#059669" stroke="#ffffff" stroke-width="1.5"/>
+                    <text x="${(pXInt.x + 16).toFixed(1)}" y="${(pXInt.y - 7).toFixed(1)}" font-size="9" font-weight="800" text-anchor="middle" fill="#065f46">(9, 0)</text>
+
+                    <!-- Equation Pill on Valid Ray -->
+                    <rect x="${(toX(4.2)).toFixed(1)}" y="${(toY(6.1) - 10).toFixed(1)}" width="124" height="20" rx="10" fill="#d1fae5" stroke="#10b981" stroke-width="1.1"/>
+                    <text x="${(toX(4.2) + 62).toFixed(1)}" y="${(toY(6.1) + 3).toFixed(1)}" font-size="9.3" font-weight="800" text-anchor="middle" fill="#065f46">f(g(x)) = 9 − x,  x ≥ 0</text>
+                </svg>
+            `;
+        }
+
+        // Inject the coordinate graph SVG into Step 3
+        document.getElementById('composite-graph-diagram').innerHTML = createCompositeGraphSVG();
+
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You substituted \\( g(x) = \\sqrt{x} \\) into \\( f(x) = 9 - x^2 \\), simplified \\( (\\sqrt{x})^2 = x \\), and preserved the inner domain restriction \\( x \\ge 0 \\):</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-base space-y-2">
+                            <div>\\[ f\\big(g(x)\\big) = 9 - \\big(\\sqrt{x}\\big)^2 = 9 - x \\]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\\[ f\\big(g(x)\\big) = 9 - x, \\; x \\ge 0 \\]</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options B, C, and D on the left to review the classic composition-order, substitution, and multiplication traps, or walk through the solution steps to view the restricted-ray graph.
+                        </p>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">You formed a valid composite function, but you composed them in the <strong>reverse order</strong> — finding \\( g\\big(f(x)\\big) \\) instead of \\( f\\big(g(x)\\big) \\)!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Reversing the Order of Composition (\\( g(f(x)) \\) vs. \\( f(g(x)) \\))</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Always work from the <strong>inside out</strong>:</p>
+                            <div class="text-center text-xs XS font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\text{Option B is } g\\big(f(x)\\big) = g(9 - x^2) = \\sqrt{9 - x^2} \\quad (\\text{domain } -3 \\le x \\le 3) \\]
+                            </div>
+                            <p>The question asks for <strong>\\( f\\big(g(x)\\big) \\)</strong>, which puts \\( g(x) = \\sqrt{x} \\) <em>inside</em> \\( f(x) = 9 - x^2 \\):</p>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ f\\big(g(x)\\big) = f\\big(\\sqrt{x}\\big) = 9 - \\big(\\sqrt{x}\\big)^2 = 9 - x, \\; x \\ge 0 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quick Test (\\( x = 4 \\)):</strong> First \\( g(4) = \\sqrt{4} = 2 \\), then \\( f(2) = 9 - 2^2 = 5 \\). Option A gives \\( 9 - 4 = 5 \\;\\checkmark \\), whereas Option B gives \\( \\sqrt{9 - 16} = \\sqrt{-7} \\) (undefined!).
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: false,
+                title: 'If you chose C...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">You chose the correct order of composition (substituting \\( g(x) \\) into \\( f(x) \\)), but you didn't consider the domain restriction of  \\( g(x) \\).</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Forgetting to Restrict the Domain</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>\\(f(g(x)) \\) only exists where \\(g(x)\\) exists. Think about the domain of \\( g(x) = \\sqrt{x} \\):</p>
+                            <div class="text-center font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                           \\[ g(x) = \\sqrt{x} \\implies x \\ge 0 \\]  
+                            </div>
+                            <p>Keeping the inner domain restriction \\( x \\ge 0 \\) would give:</p>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ f\\big(g(x)\\big) = 9 - \\big(\\sqrt{x}\\big)^2 = 9 - x, \\; x \\ge 0 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Domain Habit:</strong> Always write the domain of the inner function down to remind yourself to check if there are any restrictions to the domain of the composite function.
+                        </div>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">It looks like you found \\( 9 - x \\) and then <strong>multiplied</strong> by \\( g(x) = \\sqrt{x} \\) — confusing composite function notation \\( f\\big(g(x)\\big) \\) with multiplication.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Confusing Composition \\( f(g(x)) \\) with Multiplication</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>In function notation, the brackets in \\( f\\big(g(x)\\big) \\) mean <strong>"\\( f \\) of \\( g(x) \\)"</strong> (substituting \\( g(x) \\) into \\( f \\) as an input), <em>not</em> multiplying by \\( g(x) \\) (and not the Chain Rule derivative!):</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li><strong>Product of two functions:</strong> \\( f(x) \\cdot g(x) = (9 - x^2)\\sqrt{x} \\).</li>
+                                <li><strong>Composite function:</strong> Substitute \\( g(x) = \\sqrt{x} \\) for \\( x \\) inside \\( f(x) = 9 - x^2 \\) and stop once simplified:</li>
+                            </ul>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ f\\big(g(x)\\big) = 9 - \\big(\\sqrt{x}\\big)^2 = 9 - x, \\; x \\ge 0 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quick Test (\\( x = 4 \\)):</strong> \\( g(4) = 2 \\) and \\( f(2) = 9 - 4 = 5 \\). Option D gives \\( (9 - 4)\\sqrt{4} = 5 \\times 2 = 10 \\neq 5 \\).
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    b.querySelector('span.absolute').classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    b.querySelector('span.absolute').classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('span.absolute');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
