@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Sums &amp; Products of Cubic Zeros</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .diagram-svg text {
+            user-select: none;
+        }
+        .math-serif {
+            font-family: 'Times New Roman', Times, serif;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-drafting-compass text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-3 text-gray-800 font-medium">
+                    The polynomial \( 3x^3 + 6x^2 - 9x - 2 = 0 \) has zeros \( \alpha, \beta \) and \( \gamma \).
+                </p>
+                <p class="mb-4 text-gray-800 font-medium">
+                    What is the value of the following?
+                </p>
+
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6 text-center text-2xl">
+                    \[ \frac{1}{\alpha\beta} + \frac{1}{\alpha\gamma} + \frac{1}{\beta\gamma} \]
+                </div>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( -3 \)</span>
+                    </button>
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( -\dfrac{1}{3} \)</span>
+                    </button>
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( \dfrac{1}{3} \)</span>
+                    </button>
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 3 \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Combine over a Common Denominator -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Combine the Three Fractions Over the Common Denominator \( \alpha\beta\gamma \)</p>
+                        <p class="text-gray-700 text-sm mb-3">Multiply each fraction numerator and denominator by its missing zero (\( \gamma \), \( \beta \), and \( \alpha \)) so all three share the denominator \( \alpha\beta\gamma \):</p>
+                        
+                        <!-- Inline SVG Common-Denominator Diagram -->
+                        <div class="bg-white p-3 rounded-xl border border-gray-200 shadow-sm flex flex-col items-center mb-3">
+                            <div id="common-denom-diagram" class="w-full max-w-[380px]"></div>
+                            <div class="flex flex-wrap justify-center gap-3 mt-2 text-xs text-gray-600">
+                                <span class="flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-blue-500 inline-block mr-1.5"></span>Missing zero multipliers
+                                </span>
+                                <span class="flex items-center">
+                                    <span class="w-2.5 h-2.5 rounded-full bg-emerald-500 inline-block mr-1.5"></span>Combined symmetric form
+                                </span>
+                            </div>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 shadow-sm text-center font-medium overflow-x-auto">
+                            <div class="text-blue-900 font-bold">\[ \frac{1}{\alpha\beta} + \frac{1}{\alpha\gamma} + \frac{1}{\beta\gamma} = \frac{\gamma + \beta + \alpha}{\alpha\beta\gamma} = \frac{\alpha + \beta + \gamma}{\alpha\beta\gamma} \]</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Apply the NSW Reference Sheet Cubic Roots Formulas -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Find \( \alpha + \beta + \gamma \) and \( \alpha\beta\gamma \) from the Reference Sheet</p>
+                        <p class="text-gray-700 text-sm mb-2">From the <strong>Polynomials</strong> section of the NSW Reference Sheet, for \( ax^3 + bx^2 + cx + d = 0 \):</p>
+                        
+                        <div class="bg-slate-100 border border-slate-200 rounded-lg p-2.5 text-center text-xs sm:text-sm font-medium text-slate-700 mb-3 overflow-x-auto">
+                            \( \alpha + \beta + \gamma = -\dfrac{b}{a} \) &nbsp;&nbsp;|&nbsp;&nbsp; \( \alpha\beta + \alpha\gamma + \beta\gamma = \dfrac{c}{a} \) &nbsp;&nbsp;|&nbsp;&nbsp; \( \alpha\beta\gamma = -\dfrac{d}{a} \)
+                        </div>
+
+                        <p class="text-gray-700 text-sm">For \( 3x^3 + 6x^2 - 9x - 2 = 0 \), we have \( a = 3 \), \( b = 6 \), \( c = -9 \), and \( d = -2 \):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm font-medium overflow-x-auto text-center space-y-2">
+                            <div>\[ \alpha + \beta + \gamma = -\frac{b}{a} = -\frac{6}{3} = -2 \]</div>
+                            <div class="border-t pt-2">\[ \alpha\beta\gamma = -\frac{d}{a} = -\frac{-2}{3} = \frac{2}{3} \]</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Substitute and Evaluate -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Substitute and Simplify</p>
+                        <p class="text-gray-700 text-sm">Divide the sum of the roots by the product of the roots:</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm overflow-x-auto text-center space-y-2">
+                            <div>\[ \frac{\alpha + \beta + \gamma}{\alpha\beta\gamma} = \frac{-2}{\;\frac{2}{3}\;} = -2 \times \frac{3}{2} \]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\[ = -3 \]</div>
+                        </div>
+                        <p class="text-xs text-gray-500"><i class="fas fa-bolt text-amber-500 mr-1"></i><strong>Algebraic Shortcut:</strong> \( \dfrac{-b/a}{-d/a} = \dfrac{b}{d} = \dfrac{6}{-2} = -3 \).</p>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, Option A is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore the different options to uncover common fraction-addition and cubic Vieta sign traps.</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        /**
+         * Builds a crisp colour-coded inline SVG diagram illustrating how
+         * multiplying 1/(αβ), 1/(αγ), and 1/(βγ) by γ/γ, β/β, and α/α
+         * creates the common denominator αβγ and combines cleanly into
+         * (α + β + γ) / (αβγ).
+         */
+        function createCommonDenomSVG() {
+            const w = 380;
+            const h = 152;
+
+            // Helper to render one fraction * missing-factor pill block
+            function fracBlock(cx, denomStr, missStr, badgeFill, badgeStroke, textColor) {
+                return `
+                    <!-- Original fraction 1 / denom -->
+                    <text x="${cx - 17}" y="42" font-size="14" font-weight="700" text-anchor="middle" fill="#1e293b" class="math-serif">1</text>
+                    <line x1="${cx - 30}" y1="48" x2="${cx - 4}" y2="48" stroke="#334155" stroke-width="1.3"/>
+                    <text x="${cx - 17}" y="64" font-size="14" font-style="italic" font-weight="700" text-anchor="middle" fill="#1e293b" class="math-serif">${denomStr}</text>
+
+                    <!-- Multiplication dot -->
+                    <circle cx="${cx + 2}" cy="48" r="1.6" fill="#64748b"/>
+
+                    <!-- Missing zero multiplier pill (miss / miss) -->
+                    <rect x="${cx + 8}" y="25" width="24" height="46" rx="6" fill="${badgeFill}" stroke="${badgeStroke}" stroke-width="1.2"/>
+                    <text x="${cx + 20}" y="42" font-size="14" font-style="italic" font-weight="800" text-anchor="middle" fill="${textColor}" class="math-serif">${missStr}</text>
+                    <line x1="${cx + 12}" y1="48" x2="${cx + 28}" y2="48" stroke="${textColor}" stroke-width="1.2"/>
+                    <text x="${cx + 20}" y="64" font-size="14" font-style="italic" font-weight="800" text-anchor="middle" fill="${textColor}" class="math-serif">${missStr}</text>
+                `;
+            }
+
+            return `
+                <svg viewBox="0 0 ${w} ${h}" class="diagram-svg w-full h-auto block" role="img" aria-label="Common denominator fraction diagram showing 1/(alpha beta) times gamma/gamma plus 1/(alpha gamma) times beta/beta plus 1/(beta gamma) times alpha/alpha equals (alpha + beta + gamma)/(alpha beta gamma)">
+                    <defs>
+                        <marker id="comb-arrow" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+                            <path d="M 0 1 L 10 5 L 0 9 z" fill="#059669"/>
+                        </marker>
+                    </defs>
+
+                    <rect x="0" y="0" width="${w}" height="${h}" fill="#ffffff" rx="8"/>
+
+                    <!-- Top Row: Three fractions multiplied by missing zeros -->
+                    ${fracBlock(58,  'αβ', 'γ', '#eff6ff', '#93c5fd', '#1d4ed8')}
+                    <text x="114" y="53" font-size="15" font-weight="700" text-anchor="middle" fill="#475569">+</text>
+
+                    ${fracBlock(162, 'αγ', 'β', '#eef2ff', '#a5b4fc', '#4338ca')}
+                    <text x="218" y="53" font-size="15" font-weight="700" text-anchor="middle" fill="#475569">+</text>
+
+                    ${fracBlock(266, 'βγ', 'α', '#f0f9ff', '#7dd3fc', '#0369a1')}
+
+                    <!-- Curved arrow down to combined single fraction -->
+                    <path d="M 314,48 Q 350,48 350,82 Q 350,112 292,112" fill="none" stroke="#059669" stroke-width="1.8" stroke-dasharray="4,2.5" marker-end="url(#comb-arrow)"/>
+
+                    <!-- Bottom Row: Combined Symmetric Result Pill -->
+                    <rect x="92" y="84" width="190" height="58" rx="10" fill="#ecfdf5" stroke="#10b981" stroke-width="1.5"/>
+
+                    <!-- Numerator: α + β + γ (Sum of roots) -->
+                    <text x="150" y="106" font-size="15" font-style="italic" font-weight="800" text-anchor="middle" fill="#065f46" class="math-serif">α + β + γ</text>
+                    <line x1="112" y1="113" x2="188" y2="113" stroke="#059669" stroke-width="1.5"/>
+                    <!-- Denominator: αβγ (Product of roots) -->
+                    <text x="150" y="131" font-size="15" font-style="italic" font-weight="800" text-anchor="middle" fill="#065f46" class="math-serif">αβγ</text>
+
+                    <!-- Labels on right side of green box -->
+                    <text x="236" y="105" font-size="9.2" font-weight="800" text-anchor="middle" fill="#047857">← Sum (−b/a)</text>
+                    <text x="236" y="130" font-size="9.2" font-weight="800" text-anchor="middle" fill="#047857">← Product (−d/a)</text>
+                </svg>
+            `;
+        }
+
+        // Inject the common-denominator fraction SVG into Step 1
+        document.getElementById('common-denom-diagram').innerHTML = createCommonDenomSVG();
+
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You combined the three fractions over the common denominator \\( \\alpha\\beta\\gamma \\) and applied the cubic root formulas with accurate signs:</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-base space-y-2">
+                            <div>\\[ \\frac{1}{\\alpha\\beta} + \\frac{1}{\\alpha\\gamma} + \\frac{1}{\\beta\\gamma} = \\frac{\\alpha + \\beta + \\gamma}{\\alpha\\beta\\gamma} \\]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\\[ = \\frac{-6/3}{-(-2)/3} = \\frac{-2}{2/3} = -3 \\]</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options B, C, and D on the left to review the classic denominator-addition and sign traps, or walk through the solution steps to view the common-denominator diagram.
+                        </p>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">Getting \\( -\\frac{1}{3} \\) comes from one of two classic fraction traps: <strong>adding the denominators directly</strong> (using \\( \\alpha\\beta + \\alpha\\gamma + \\beta\\gamma = \\frac{c}{a} \\)) or <strong>inverting the final ratio</strong>.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Adding Denominators Directly (or Inverting the Fraction)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>You <strong>cannot</strong> add fractions by adding their denominators:</p>
+                            <div class="text-center font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\frac{1}{\\alpha\\beta} + \\frac{1}{\\alpha\\gamma} + \\frac{1}{\\beta\\gamma} \\neq \\frac{1}{\\alpha\\beta + \\alpha\\gamma + \\beta\\gamma} = \\frac{1}{-9/3} = -\\frac{1}{3} \\]
+                            </div>
+                            <p>(Notice that accidentally flipping \\( \\frac{\\alpha\\beta\\gamma}{\\alpha + \\beta + \\gamma} = \\frac{2/3}{-2} = -\\frac{1}{3} \\) also lands on the same trap.) Instead, put all three terms over the common denominator <strong>\\( \\alpha\\beta\\gamma \\)</strong>:</p>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\frac{\\gamma + \\beta + \\alpha}{\\alpha\\beta\\gamma} = \\frac{-b/a}{-d/a} = \\frac{-2}{2/3} = -3 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Fraction Rule:</strong> Always build a common denominator first — notice that \\( c = -9 \\) (the pairwise sum of roots) isn't actually needed at all.
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: false,
+                title: 'If you chose C...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">This option combines <strong>two</strong> slips: adding the denominators directly (or inverting \\( \\frac{\\alpha + \\beta + \\gamma}{\\alpha\\beta\\gamma} \\)) <em>and</em> making a <strong>sign error</strong> in the cubic root formulas.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Denominator Addition / Inversion &amp; Sign Error</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>For example, writing \\( \\frac{1}{\\alpha\\beta + \\alpha\\gamma + \\beta\\gamma} \\) and using \\( -\\frac{c}{a} = 3 \\) (instead of \\( +\\frac{c}{a} = -3 \\)) produces \\( +\\frac{1}{3} \\).</p>
+                            <p>To fix both issues:</p>
+                            <ul class="list-disc list-inside space-y-1">
+                                <li>Combine over the true common denominator \\( \\alpha\\beta\\gamma \\): \\( \\dfrac{\\alpha + \\beta + \\gamma}{\\alpha\\beta\\gamma} \\).</li>
+                                <li>Check the alternating signs on the reference sheet: \\( -\\frac{b}{a} \\), \\( +\\frac{c}{a} \\), \\( -\\frac{d}{a} \\).</li>
+                            </ul>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\frac{\\alpha + \\beta + \\gamma}{\\alpha\\beta\\gamma} = \\frac{-6/3}{-(-2)/3} = \\frac{-2}{2/3} = -3 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Sign Pattern Tip:</strong> The formulas always alternate signs starting with minus: <strong>\\( -\\frac{b}{a} \\)</strong>, <strong>\\( +\\frac{c}{a} \\)</strong>, <strong>\\( -\\frac{d}{a} \\)</strong>.
+                        </div>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">Your algebraic fraction simplification \\( \\dfrac{\\alpha + \\beta + \\gamma}{\\alpha\\beta\\gamma} \\) was 100% spot-on, and you got the exact right magnitude (\\( 3 \\)), but a <strong>sign error</strong> flipped \\( -3 \\) to \\( +3 \\).</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Dropping a Negative Sign in Vieta's Cubic Formulas</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Check both signs carefully for \\( 3x^3 + 6x^2 - 9x - 2 = 0 \\) (where \\( a = 3, \\; b = 6, \\; d = -2 \\)):</p>
+                            <ul class="list-disc list-inside space-y-1.5">
+                                <li><strong>Sum of roots:</strong> \\( \\alpha + \\beta + \\gamma = -\\dfrac{b}{a} = -\\dfrac{6}{3} = -2 \\) (negative.).</li>
+                                <li><strong>Product of roots:</strong> \\( \\alpha\\beta\\gamma = -\\dfrac{d}{a} = -\\dfrac{-2}{3} = +\\dfrac{2}{3} \\) (double negative makes positive.).</li>
+                            </ul>
+                            <p>Dropping the minus sign in <em>either</em> formula (getting \\( +2 \\) for the sum, or \\( -\\frac{2}{3} \\) for the product) flips the final answer's sign:</p>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ \\frac{\\alpha + \\beta + \\gamma}{\\alpha\\beta\\gamma} = \\frac{-2}{+2/3} = -3 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Double-Negative Watch:</strong> Whenever the constant term \\( d \\) is negative (here \\( d = -2 \\)), wrap it in brackets inside \\( -\\frac{d}{a} = -\\frac{(-2)}{3} = +\\frac{2}{3} \\) so you never lose a minus sign.
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    b.querySelector('span.absolute').classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    b.querySelector('span.absolute').classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('span.absolute');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
