@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Standard Form and Significant Figures</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-sort-numeric-down text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-4 text-gray-800 font-medium">
+                    What is the number below expressed in standard form to <strong>two significant figures</strong>?
+                </p>
+
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-6 text-center text-xl sm:text-xl">
+                    \[ 0.001758 \]
+                </div>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 1.76 \times 10^{-4} \)</span>
+                    </button>
+
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 1.76 \times 10^{-3} \)</span>
+                    </button>
+
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 1.8 \times 10^{-4} \)</span>
+                    </button>
+
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 1.8 \times 10^{-3} \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Move the Decimal Point to Standard Form + Hop SVG -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Write in Standard Form (\( a \times 10^n \), where \( 1 \le a &lt; 10 \))</p>
+                        <p class="text-gray-700 text-sm mb-2">Move the decimal point to the right until it sits immediately after the first non-zero digit (<strong>\( 1 \)</strong>). That takes <strong>\( 3 \) hops</strong>, so the exponent is <strong>\( -3 \)</strong> (since \( 0.001758 &lt; 1 \)):</p>
+                        
+                        <!-- Colour-Coded Decimal-Hop & Significant-Figures SVG -->
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm">
+                            <svg viewBox="0 0 410 154" class="w-full max-w-[410px] mx-auto h-auto select-none" role="img" aria-label="Decimal hop diagram showing 3 hops right from 0.001758 to 1.758, with leading zeros marked non-significant and digits 1 and 7 highlighted as the first two significant figures">
+                                <!-- Leading Zeros Banner (Non-Significant) -->
+                                <rect x="14" y="8" width="144" height="20" rx="5" fill="#f1f5f9" stroke="#cbd5e1" stroke-width="1"/>
+                                <text x="86" y="21.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#64748b">Leading zeros (not sig. fig.)</text>
+
+                                <!-- First Two Significant Figures Banner -->
+                                <rect x="172" y="8" width="104" height="20" rx="5" fill="#dbeafe" stroke="#3b82f6" stroke-width="1"/>
+                                <text x="224" y="21.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#1e40af">1st &amp; 2nd sig. figs</text>
+
+                                <!-- Decider Digit Banner -->
+                                <rect x="284" y="8" width="112" height="20" rx="5" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+                                <text x="340" y="21.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#92400e">3rd digit = 5 (rounds up)</text>
+
+                                <!-- Digit Row: 0 . 0 0 1 7 5 8 -->
+                                <!-- x centres: 0(36), .(58), 0(82), 0(118), 1(154), 7(190), 5(226), 8(262) -->
+                                <text x="36" y="76" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="25" fill="#94a3b8">0</text>
+                                <text x="58" y="76" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="25" font-weight="bold" fill="#dc2626">.</text>
+
+                                <!-- Highlighted leading zeros -->
+                                <rect x="69" y="52" width="26" height="32" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2.5,2"/>
+                                <text x="82" y="76" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="25" fill="#94a3b8">0</text>
+
+                                <rect x="105" y="52" width="26" height="32" rx="5" fill="#f8fafc" stroke="#cbd5e1" stroke-width="1" stroke-dasharray="2.5,2"/>
+                                <text x="118" y="76" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="25" fill="#94a3b8">0</text>
+
+                                <!-- 1st Sig Fig: 1 -->
+                                <rect x="141" y="52" width="26" height="32" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                                <text x="154" y="76" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="25" font-weight="bold" fill="#1e3a8a">1</text>
+
+                                <!-- 2nd Sig Fig: 7 -->
+                                <rect x="177" y="52" width="26" height="32" rx="5" fill="#dbeafe" stroke="#2563eb" stroke-width="1.5"/>
+                                <text x="190" y="76" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="25" font-weight="bold" fill="#1e3a8a">7</text>
+
+                                <!-- 3rd Digit (Decider): 5 -->
+                                <rect x="213" y="52" width="26" height="32" rx="5" fill="#fef3c7" stroke="#d97706" stroke-width="1.5"/>
+                                <text x="226" y="76" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="25" font-weight="bold" fill="#92400e">5</text>
+
+                                <!-- 4th Digit: 8 -->
+                                <text x="262" y="76" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="25" fill="#334155">8</text>
+
+                                <!-- Hop Arc 1: . (58) -> after first 0 (100) -->
+                                <path d="M 58 88 Q 79 112 100 88" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+                                <polygon points="100,88 94.5,91.2 98.2,94.2" fill="#2563eb"/>
+                                <text x="79" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#1d4ed8">1</text>
+
+                                <!-- Hop Arc 2: after first 0 (100) -> after second 0 (136) -->
+                                <path d="M 100 88 Q 118 112 136 88" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+                                <polygon points="136,88 130.5,91.2 134.2,94.2" fill="#2563eb"/>
+                                <text x="118" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#1d4ed8">2</text>
+
+                                <!-- Hop Arc 3: after second 0 (136) -> after 1 (172) -->
+                                <path d="M 136 88 Q 154 112 172 88" fill="none" stroke="#2563eb" stroke-width="1.8" stroke-linecap="round"/>
+                                <polygon points="172,88 166.5,91.2 170.2,94.2" fill="#2563eb"/>
+                                <text x="154" y="114" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#1d4ed8">3</text>
+
+                                <!-- Summary Footer Strip -->
+                                <rect x="14" y="124" width="382" height="23" rx="6" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>
+                                <text x="205" y="139" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" fill="#065f46">3 hops right ➔ 1.758 × 10⁻³ ➔ rounds to 1.8 × 10⁻³ (2 sig. figs)</text>
+                            </svg>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-center font-bold text-blue-900 overflow-x-auto text-sm sm:text-base">
+                            \[ 0.001758 = 1.758 \times 10^{-3} \]
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Round 1.758 to Two Significant Figures -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Round \( 1.758 \) to two significant figures</p>
+                        <p class="text-gray-700 text-sm">Leading zeros (\( 0.00 \)) are <strong>not</strong> significant figures. Count from the first non-zero digit:</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm font-medium overflow-x-auto text-center space-y-2 text-sm">
+                            <div class="text-gray-700">1st sig. fig. = <strong>\( 1 \)</strong> &emsp; 2nd sig. fig. = <strong>\( 7 \)</strong> &emsp; Next digit = <strong>\( 5 \)</strong></div>
+                            <div class="text-blue-900 font-bold border-t pt-2 text-base">\[ 1.7\underline{5}8 \longrightarrow 1.8 \quad (\text{since } 5 \ge 5,\text{ round } 7 \text{ up to } 8) \]</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Combine with × 10^-3 & Check Backwards -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Write the final answer &amp; Check by Expanding</p>
+                        <p class="text-gray-700 text-sm">Keep the power of ten \( 10^{-3} \) unchanged when rounding the leading factor \( 1.758 \to 1.8 \):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm overflow-x-auto text-center space-y-2">
+                            <div class="text-green-700 font-bold text-xl">\[ 1.8 \times 10^{-3} \]</div>
+                        </div>
+                        <p class="text-xs text-gray-500"><i class="fas fa-check-double text-blue-500 mr-1"></i><strong>Reverse Check:</strong> Moving the decimal point \( 3 \) places left in \( 1.8 \times 10^{-3} \) gives \( 0.0018 \), which rounds back to \( 0.0018 \) from \( 0.001758 \;\checkmark \).</p>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, <strong>Option D</strong> is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore Options A–D to uncover common standard-form traps—such as rounding to decimal places instead of significant figures, or miscounting negative powers of \( 10 \).</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">This option contains <strong>two</strong> slips: rounding \\( 1.758 \\) to <strong>\\( 2 \\) decimal places</strong> (which gives <strong>\\( 3 \\) significant figures</strong>: \\( 1.76 \\)) instead of \\( 2 \\) significant figures, <strong>and</strong> writing \\( 10^{-4} \\) instead of \\( 10^{-3} \\).</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Rounding to 2 Decimal Places (3 Sig. Figs) &amp; Miscounting the Power of 10</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <ul class="list-disc list-inside space-y-1.5">
+                                <li><strong>2 decimal places vs. 2 significant figures:</strong> Rounding \\( 1.75\\underline{8} \\) to \\( 2 \\) decimal places gives \\( 1.76 \\), which has <strong>three</strong> significant digits (\\( 1, 7, \\) and \\( 6 \\)). For <strong>two</strong> significant figures, stop after the second digit \\( 7 \\) and look at the \\( 5 \\): \\( 1.758 \\to 1.8 \\).</li>
+                                <li><strong>Power of \\( 10 \\):</strong> Moving the decimal point from \\( 0.001758 \\) to \\( 1.758 \\) takes <strong>\\( 3 \\) hops</strong> right, giving \\( 10^{-3} \\), not \\( 10^{-4} \\).</li>
+                            </ul>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ 0.001758 = 1.758 \\times 10^{-3} \\xrightarrow{\\text{2 sig. figs}} 1.8 \\times 10^{-3} \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quick Expand Check:</strong> \\( 1.76 \\times 10^{-4} = 0.000176 \\) (four zeros/places in front), which is ten times smaller than \\( 0.001758 \\).
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">You found the right power of ten (\\( 10^{-3} \\)) accurately, <strong>but you rounded to \\( 2 \\) decimal places (giving \\( 3 \\) significant figures: \\( 1.76 \\)) by mistake</strong> instead of \\( 2 \\) significant figures.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Confusing '2 Decimal Places' with "2 Significant Figures"</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Look at why \\( 1.76 \\) has <strong>one too many</strong> significant digits:</p>
+                            <div class="text-center font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ 1.758 \\xrightarrow{\\text{2 decimal places}} \\underbrace{1.76}_{\\text{3 sig. figs}} \\qquad \\text{vs.} \\qquad 1.758 \\xrightarrow{\\text{2 sig. figs}} \\underbrace{1.8}_{\\text{2 sig. figs}} \\]
+                            </div>
+                            <p>In standard form \\( a \\times 10^n \\) where \\( 1 \\le a &lt; 10 \\), the first digit (\\( 1 \\)) is already the <strong>1st significant figure</strong>, so <strong>2 significant figures</strong> means just <strong>one digit after the decimal point</strong>:</p>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ 1.7\\underline{5}8 \\times 10^{-3} \\longrightarrow 1.8 \\times 10^{-3} \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Rule of Thumb:</strong> In standard form (with one non-zero digit before the decimal point), \\( k \\) significant figures always leaves \\( (k - 1) \\) digits after the decimal point—so <strong>2 sig. figs</strong> leaves <strong>1</strong> decimal digit (\\( 1.8 \\)).
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: false,
+                title: 'If you chose C...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">You rounded \\( 1.758 \\) to two significant figures (\\( 1.8 \\)) accurately, <strong>but you used \\( 10^{-4} \\) instead of \\( 10^{-3} \\)</strong>.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Miscounting How Far the Decimal Point Moves (\\( -4 \\) Instead of \\( -3 \\))</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Option C typically happens when you count past the \\( 1 \\) to the \\( 7 \\) (4 digits after the decimal point: \\( 0, 0, 1, 7 \\)) instead of stopping right after the <strong>first non-zero digit \\( 1 \\)</strong>:</p>
+                            <div class="text-center font-medium bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ 0.\\underbrace{0\\;0\\;1}_{3\\text{ hops right}}758 \\longrightarrow 1.758 \\times 10^{-3} \\]
+                            </div>
+                            <p>Rounding \\( 1.758 \\) to two significant figures keeps the exponent at \\( -3 \\):</p>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ 1.8 \\times 10^{-3} \\quad \\big(\\text{NOT } 1.8 \\times 10^{-4}\\big) \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quick Check:</strong> \\( 1.8 \\times 10^{-4} = 0.00018 \\) (three leading zeros after the decimal point), whereas the original number \\( 0.001758 \\) has only <strong>two</strong> leading zeros after the decimal point.
+                        </div>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-6">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You moved the decimal point \\( 3 \\) places right to get \\( 1.758 \\times 10^{-3} \\), ignored the leading zeros, and rounded to two significant figures (\\( 1.7\\underline{5}8 \\to 1.8 \\)):</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-sm sm:text-base space-y-2">
+                            <div>\\[ 0.001758 = 1.758 \\times 10^{-3} \\]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\\[ 1.8 \\times 10^{-3} \\]</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, B, and C on the left to review the decimal-place vs. significant-figure trap and negative-exponent counting slips.
+                        </p>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    const circle = b.querySelector('.badge-circle');
+                    circle.classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    circle.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('.badge-circle');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

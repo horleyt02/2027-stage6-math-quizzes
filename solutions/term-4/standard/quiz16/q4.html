@@ -1,0 +1,538 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Budgeting Household Utility Bills</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Spreadsheet Table, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-calculator text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-4 text-gray-800 font-medium">
+                    Boyd works out his family’s average utility bills and plans to use this to help budget their monthly spending.
+                </p>
+
+                <!-- Spreadsheet-Style Average Household Utility Bills Table -->
+                <div class="mb-6 flex justify-center">
+                    <div class="w-full max-w-lg overflow-x-auto rounded-xl border border-gray-300 bg-white shadow-sm">
+                        <table class="w-full border-collapse text-sm sm:text-base">
+                            <thead>
+                                <tr class="border-b border-gray-200 bg-white">
+                                    <th colspan="3" class="py-2.5 px-3.5 text-left font-bold text-gray-900">
+                                        Average Household Utility Bills
+                                    </th>
+                                </tr>
+                                <tr class="bg-gray-200/90 text-gray-800 border-b border-gray-300">
+                                    <th class="py-2 px-3.5 text-left font-semibold border-r border-gray-300">Bill</th>
+                                    <th class="py-2 px-3.5 text-left font-semibold border-r border-gray-300">Frequency</th>
+                                    <th class="py-2 px-3.5 text-right font-semibold">Average amount</th>
+                                </tr>
+                            </thead>
+                            <tbody class="divide-y divide-gray-200 text-gray-800">
+                                <tr class="hover:bg-gray-50/70">
+                                    <td class="py-2 px-3.5 border-r border-gray-200">Electricity</td>
+                                    <td class="py-2 px-3.5 border-r border-gray-200">Quarterly</td>
+                                    <td class="py-2 px-3.5 text-right font-medium tabular-nums">$535.60</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50/70">
+                                    <td class="py-2 px-3.5 border-r border-gray-200">Water</td>
+                                    <td class="py-2 px-3.5 border-r border-gray-200">Quarterly</td>
+                                    <td class="py-2 px-3.5 text-right font-medium tabular-nums">$213.40</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50/70">
+                                    <td class="py-2 px-3.5 border-r border-gray-200">Phone/Internet</td>
+                                    <td class="py-2 px-3.5 border-r border-gray-200">Monthly</td>
+                                    <td class="py-2 px-3.5 text-right font-medium tabular-nums">$90.60</td>
+                                </tr>
+                                <tr class="hover:bg-gray-50/70">
+                                    <td class="py-2 px-3.5 border-r border-gray-200">Gas</td>
+                                    <td class="py-2 px-3.5 border-r border-gray-200">Fortnightly</td>
+                                    <td class="py-2 px-3.5 text-right font-medium tabular-nums">$49.65</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <p class="mb-5 text-gray-800 font-medium">
+                    Based on this, how much should he put aside each month, to cover all his utilities bills for the year?
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( \$78.23 \)</span>
+                    </button>
+
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( \$220.80 \)</span>
+                    </button>
+
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( \$293.00 \)</span>
+                    </button>
+
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( \$447.84 \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Convert Every Bill to an Annual Cost -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Convert each bill to an annual amount (\( 1\text{ year} \))</p>
+                        <p class="text-gray-700 text-sm mb-2">Because months and fortnights do not divide evenly into one another, always convert mixed billing frequencies to a <strong>full year</strong> first (\( \text{Quarterly} = \times 4 \), \( \text{Monthly} = \times 12 \), \( \text{Fortnightly} = \times 26 \)):</p>
+                        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden my-2 shadow-sm text-sm">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-100 text-gray-700 text-xs uppercase">
+                                    <tr>
+                                        <th class="py-2 px-3 border-b">Bill</th>
+                                        <th class="py-2 px-3 border-b">Annual Calculation</th>
+                                        <th class="py-2 px-3 border-b text-right">Annual Cost</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 text-gray-700">
+                                    <tr>
+                                        <td class="py-2 px-3 font-medium">Electricity</td>
+                                        <td class="py-2 px-3">\( \$535.60 \times 4 \)</td>
+                                        <td class="py-2 px-3 text-right font-semibold text-blue-900">\( \$2142.40 \)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 font-medium">Water</td>
+                                        <td class="py-2 px-3">\( \$213.40 \times 4 \)</td>
+                                        <td class="py-2 px-3 text-right font-semibold text-blue-900">\( \$853.60 \)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 font-medium">Phone/Internet</td>
+                                        <td class="py-2 px-3">\( \$90.60 \times 12 \)</td>
+                                        <td class="py-2 px-3 text-right font-semibold text-blue-900">\( \$1087.20 \)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 font-medium">Gas</td>
+                                        <td class="py-2 px-3">\( \$49.65 \times 26 \)</td>
+                                        <td class="py-2 px-3 text-right font-semibold text-blue-900">\( \$1290.90 \)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="text-xs text-gray-600"><i class="fas fa-calendar-check text-amber-500 mr-1"></i><strong>Fortnightly Tip:</strong> There are \( 52 \div 2 = 26 \) fortnights in a year—never multiply a fortnightly bill by \( 2 \) to get a month (which would only cover \( 2 \times 12 = 24 \) fortnights).</p>
+                    </div>
+                    
+                    <!-- Step 2: Sum to Find the Total Annual Utility Bill -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Add all four annual totals together</p>
+                        <p class="text-gray-700 text-sm">Find the total cost of all household utilities across the entire year:</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm font-medium overflow-x-auto text-center space-y-2 text-sm">
+                            <div>\[ \text{Total annual cost} = \$2142.40 + \$853.60 + \$1087.20 + \$1290.90 \]</div>
+                            <div class="text-blue-900 font-bold border-t pt-2 text-base">\[ \text{Total annual cost} = \$5374.10 \]</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Divide by 12 Months + Monthly Breakdown Bar SVG -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Divide by \( 12 \) months to find the monthly budget</p>
+                        <p class="text-gray-700 text-sm mb-2">Divide the \( \$5374.10 \) annual total equally across \( 12 \) months and round to the nearest cent:</p>
+                        
+                        <!-- True-Scale Monthly Budget Breakdown Bar SVG -->
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm">
+                            <svg viewBox="0 0 420 172" class="w-full max-w-[425px] mx-auto h-auto select-none" role="img" aria-label="Horizontal stacked bar chart showing monthly share of each utility bill totaling $447.84 per month">
+                                <!-- Top Header Banner -->
+                                <text x="210" y="18" text-anchor="middle" font-family="Inter, sans-serif" font-size="11" font-weight="800" fill="#1e293b">True Monthly Share of Each Bill (Total = $447.84 / month)</text>
+
+                                <!-- Top Callouts for Water ($71.13) & Gas ($107.58) -->
+                                <rect x="148" y="28" width="96" height="22" rx="4" fill="#ecfeff" stroke="#06b6d4" stroke-width="1"/>
+                                <text x="196" y="42.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0e7490">Water: $71.13</text>
+                                <line x1="196" y1="50" x2="196" y2="66" stroke="#0891b2" stroke-width="1.2"/>
+
+                                <rect x="292" y="28" width="102" height="22" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="1"/>
+                                <text x="343" y="42.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#92400e">Gas: $107.58</text>
+                                <line x1="343" y1="50" x2="343" y2="66" stroke="#d97706" stroke-width="1.2"/>
+
+                                <!-- Stacked Bar at x = 30..370 (total width = 340px for $447.8417) -->
+                                <!-- 1. Electricity: $178.53 -> 135.55px (x: 30 to 165.55) -->
+                                <rect x="30" y="66" width="135.55" height="34" rx="4" fill="#2563eb"/>
+                                <text x="97.8" y="81" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">Electricity</text>
+                                <text x="97.8" y="93" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#dbeafe">$178.53</text>
+
+                                <!-- 2. Water: $71.13 -> 54.01px (x: 165.55 to 219.56) -->
+                                <rect x="165.55" y="66" width="54.01" height="34" fill="#06b6d4"/>
+                                <text x="192.5" y="86.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">$71.13</text>
+
+                                <!-- 3. Phone/Internet: $90.60 -> 68.79px (x: 219.56 to 288.35) -->
+                                <rect x="219.56" y="66" width="68.79" height="34" fill="#7c3aed"/>
+                                <text x="254" y="86.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">$90.60</text>
+
+                                <!-- 4. Gas: $107.58 -> 81.65px (x: 288.35 to 370) -->
+                                <rect x="288.35" y="66" width="81.65" height="34" rx="4" fill="#f59e0b"/>
+                                <text x="329.2" y="81" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="800" fill="#ffffff">Gas</text>
+                                <text x="329.2" y="93" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#fef3c7">$107.58</text>
+
+                                <!-- Bottom Callouts for Electricity ($178.53) & Phone/Internet ($90.60) -->
+                                <line x1="97.8" y1="100" x2="97.8" y2="114" stroke="#2563eb" stroke-width="1.2"/>
+                                <rect x="28" y="114" width="140" height="22" rx="4" fill="#eff6ff" stroke="#3b82f6" stroke-width="1"/>
+                                <text x="98" y="128.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#1e40af">$535.60 × 4 ÷ 12 = $178.53</text>
+
+                                <line x1="254" y1="100" x2="254" y2="114" stroke="#7c3aed" stroke-width="1.2"/>
+                                <rect x="190" y="114" width="136" height="22" rx="4" fill="#f5f3ff" stroke="#8b5cf6" stroke-width="1"/>
+                                <text x="258" y="128.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" font-weight="700" fill="#5b21b6">Phone/Internet: $90.60</text>
+
+                                <!-- Total Bracket Strip -->
+                                <rect x="30" y="144" width="340" height="22" rx="5" fill="#ecfdf5" stroke="#10b981" stroke-width="1.2"/>
+                                <text x="200" y="158.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="800" fill="#065f46">$5374.10 ÷ 12 months = $447.84 per month ✓</text>
+                            </svg>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm overflow-x-auto text-center space-y-2">
+                            <div class="text-sm">\[ \text{Monthly budget} = \frac{\$5374.10}{12} = \$447.8416\dots \]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\[ \$447.84\text{ per month} \]</div>
+                        </div>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, <strong>Option D</strong> is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore Options A–D to uncover common budgeting traps—such as dividing by \( 12 \) without scaling to a year first, averaging raw bill amounts, or dividing quarterly bills by \( 4 \) instead of \( 3 \).</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">Look at the size of \\( \\$78.23 \\): Boyd’s <strong>Phone/Internet bill alone costs \\( \\$90.60 \\) every single month</strong>, so \\( \\$78.23 \\) per month wouldn't even cover one bill, let alone all four.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Dividing by \\( 12 \\) Without Scaling Bills Up to a Full Year First</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>An answer around \\( \\$78 \\) happens when you add raw bill numbers from the table and divide the total by \\( 12 \\) without multiplying each bill by how many times it occurs per year (for example, \\( (\\$535.60 + \\$213.40 + \\$90.60 + \\$99.30) \\div 12 \\approx \\$78.24 \\)).</p>
+                            <p>Before dividing by \\( 12 \\), convert every single bill to its <strong>annual total</strong>:</p>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+<div>
+                                \\[ \\frac{\\$535.60(4) + \\$213.40(4) + \\$90.60(12) + \\$49.65(26)}{12} \\]
+</div>
+\\[ = \\frac{\\$5374.10}{12} = \\$447.84 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Check:</strong> Whenever a budget combines multiple bills, the monthly total <em>must</em> be larger than any single monthly bill (\\( &gt; \\$90.60 \\)) and larger than two fortnights of Gas (\\( &gt; \\$99.30 \\)).
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">\\( \\$220.80 \\) is close to a simple average of the four raw numbers in the table (\\( \\$222.31 \\)), <strong>but it severely under-budgets the quarterly and fortnightly bills</strong>.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Averaging Raw Table Figures or Under-Scaling Billing Frequencies</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>You cannot average the four column amounts directly because each bill arrives on a different schedule. Check just the two <strong>quarterly</strong> bills (Electricity and Water), which arrive every \\( 3 \\) months:</p>
+                            <div class="text-center font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+<div>
+                                \\[ \\text{Electricity + Water alone} = \\frac{\\$535.60 + \\$213.40}{3\\text{ months}} \\]</div>
+\\[ = \\frac{\\$749.00}{3} = \\$249.67\\text{ / month} \\]
+                            </div>
+                            <p>Adding Phone/Internet (\\( \\$90.60\\text{/month} \\)) and fortnightly Gas (\\( \\$49.65 \\times 26 \\div 12 = \\$107.58\\text{/month} \\)) brings the true monthly budget to:</p>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\$249.67 + \\$90.60 + \\$107.58 = \\$447.84\\text{ / month} \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Benchmark Check:</strong> Since Electricity and Water alone cost nearly \\( \\$250 \\) a month, any answer under \\( \\$250 \\) (both Option A and Option B) can be eliminated immediately.
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: false,
+                title: 'If you chose C...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">\\( \\$293.00 \\) per month (\\( \\$3516.00 \\) per year) leaves Boyd <strong>\\( \\$1858.10 \\) short</strong> over the year—caused by applying the wrong frequency conversions or undercounting one of the recurring bills.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Applying the Wrong Frequency Divisors (e.g., Dividing Quarterly by \\( 4 \\) Instead of \\( 3 \\))</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Trying to convert each bill directly into "per month" in your head invites two classic traps:</p>
+                            <ul class="list-disc list-inside space-y-1.5">
+                                <li><strong>The 'Quarter = \\( 4 \\)' trap:</strong> Dividing a quarterly bill by \\( 4 \\) instead of \\( 3 \\). There are \\( 4 \\) quarters in a year, which means each quarter lasts <strong>\\( 3 \\) months</strong> (\\( \\times 4 \\div 12 = \\div 3 \\)).</li>
+                                <li><strong>The Fortnightly trap:</strong> Treating fortnightly Gas as \\( \\div 2 \\) or \\( \\times 2 \\) instead of \\( \\times 26 \\div 12 \\), or omitting a bill when totalling.</li>
+                            </ul>
+                            <p>Going via <strong>1 full year</strong> avoids every single shortcut trap:</p>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+<div>
+                                \\[ \\text{Annual total} = \\$2142.40 + \\$853.60 + \\$1087.20 + \\$1290.90 \\] </div>
+\\[ = \\$5374.10 \\implies \\div 12 = \\$447.84 \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Golden Budgeting Rule:</strong> Never convert directly between <em>quarterly</em>, <em>fortnightly</em>, and <em>monthly</em>. Convert everything to <strong>annual</strong> first (\\( \\times 4,\\; \\times 12,\\; \\times 26 \\)), add once, and divide by \\( 12 \\).
+                        </div>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-4">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You converted all four utility bills to their annual totals first (using \\( \\times 4 \\) for quarterly, \\( \\times 12 \\) for monthly, and \\( \\times 26 \\) for fortnightly) and divided the annual total by \\( 12 \\):</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-5 font-medium text-xs sm:text-xs space-y-2">
+                            <div>\\[ \\text{Annual} = \\$535.60(4) + \\$213.40(4) + \\$90.60(12) + \\$49.65(26) = \\$5374.10 \\]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\\[ \\text{Monthly budget} = \\frac{\\$5374.10}{12} = \\$447.84 \\]</div>
+                        </div>
+                        <div class="bg-emerald-50 text-emerald-900 p-3.5 rounded-lg border border-emerald-200 text-left text-xs sm:text-sm mb-4">
+                            <i class="fas fa-lightbulb mr-1 text-emerald-600"></i> <strong>Why Annualising Matters:</strong> Using \\( 26 \\) fortnights per year gives \\( \\$107.58\\text{/month} \\) for Gas, whereas the rough shortcut '\\( 2 \\) fortnights in a month' (\\( \\$99.30 \\)) would leave Boyd short by two full Gas bills every year.
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, B, and C on the left to review frequency-scaling mistakes and fast mental sanity checks for budgeting questions.
+                        </p>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    const circle = b.querySelector('.badge-circle');
+                    circle.classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    circle.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('.badge-circle');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>

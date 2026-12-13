@@ -1,0 +1,602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Linear Graphs from Equations</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        .svg-halo {
+            paint-order: stroke;
+            stroke: #ffffff;
+            stroke-width: 3px;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, 2x2 Linear Graph Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-chart-line text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-3 text-gray-800 font-medium">
+                    Which of the linear graphs below best represents the following equation?
+                </p>
+
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-5 text-center text-xl sm:text-xl overflow-x-auto">
+                    \[ y = \frac{1 - 3x}{4} \]
+                </div>
+                
+                <!-- 2x2 Grid of Linear Graph Options -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium flex flex-col" data-value="A">
+                        <div class="flex items-center mb-2 w-full">
+                            <div class="relative w-8 h-8 flex-shrink-0 mr-2">
+                                <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-500">Option A</span>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-100 p-2 w-full flex justify-center">
+                            <svg id="opt-A-svg" viewBox="0 0 260 205" class="w-full h-auto select-none" role="img" aria-label="Option A linear graph: upward slope, positive y-intercept, negative x-intercept"></svg>
+                        </div>
+                    </button>
+
+                    <!-- Option B -->
+                    <button class="choice-btn p-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium flex flex-col" data-value="B">
+                        <div class="flex items-center mb-2 w-full">
+                            <div class="relative w-8 h-8 flex-shrink-0 mr-2">
+                                <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-500">Option B</span>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-100 p-2 w-full flex justify-center">
+                            <svg id="opt-B-svg" viewBox="0 0 260 205" class="w-full h-auto select-none" role="img" aria-label="Option B linear graph: downward slope, positive y-intercept, positive x-intercept"></svg>
+                        </div>
+                    </button>
+
+                    <!-- Option C -->
+                    <button class="choice-btn p-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium flex flex-col" data-value="C">
+                        <div class="flex items-center mb-2 w-full">
+                            <div class="relative w-8 h-8 flex-shrink-0 mr-2">
+                                <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-500">Option C</span>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-100 p-2 w-full flex justify-center">
+                            <svg id="opt-C-svg" viewBox="0 0 260 205" class="w-full h-auto select-none" role="img" aria-label="Option C linear graph: upward slope, negative y-intercept, positive x-intercept"></svg>
+                        </div>
+                    </button>
+
+                    <!-- Option D -->
+                    <button class="choice-btn p-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium flex flex-col" data-value="D">
+                        <div class="flex items-center mb-2 w-full">
+                            <div class="relative w-8 h-8 flex-shrink-0 mr-2">
+                                <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-500">Option D</span>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-100 p-2 w-full flex justify-center">
+                            <svg id="opt-D-svg" viewBox="0 0 260 205" class="w-full h-auto select-none" role="img" aria-label="Option D linear graph: downward slope, negative y-intercept, positive x-intercept"></svg>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Rewrite in Gradient-Intercept Form y = mx + c -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Rewrite in Gradient–Intercept form (\( y = mx + c \))</p>
+                        <p class="text-gray-700 text-sm">Split the numerator over the common denominator \( 4 \) to read off the gradient \( m \) and \( y \)-intercept \( c \):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-center font-medium overflow-x-auto space-y-2 text-sm">
+                            <div>\[ y = \frac{1 - 3x}{4} = \frac{1}{4} - \frac{3}{4}x \]</div>
+                            <div class="text-blue-900 font-bold border-t pt-2 text-base">\[ y = -\frac{3}{4}x + \frac{1}{4} \]</div>
+                        </div>
+                        <p class="text-xs text-gray-600"><i class="fas fa-info-circle text-blue-500 mr-1"></i>Gradient \( m = -\frac{3}{4} &lt; 0 \) (slopes <strong>downwards</strong> from left to right) and \( y \)-intercept \( c = +\frac{1}{4} &gt; 0 \) (crosses the positive \( y \)-axis).</p>
+                    </div>
+                    
+                    <!-- Step 2: Find the x-Intercept -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Find the \( x \)-intercept (Set \( y = 0 \))</p>
+                        <p class="text-gray-700 text-sm">Substitute \( y = 0 \) into the equation to locate where the line crosses the \( x \)-axis:</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm font-medium overflow-x-auto text-center space-y-2 text-sm">
+                            <div>\[ 0 = \frac{1 - 3x}{4} \implies 1 - 3x = 0 \]</div>
+                            <div class="text-blue-900 font-bold border-t pt-2 text-base">\[ 3x = 1 \implies x = +\frac{1}{3} \quad \text{so the } x\text{-intercept is } \left(\frac{1}{3},\, 0\right) \]</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Match Key Features & Annotated SVG Graph -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Match the key features to the graph</p>
+                        <p class="text-gray-700 text-sm mb-2">A line with a <strong>negative gradient</strong> (\( m = -\frac{3}{4} \)), a <strong>positive \( y \)-intercept</strong> (\( \frac{1}{4} \)), and a <strong>positive \( x \)-intercept</strong> (\( \frac{1}{3} \)) passes through Quadrants II, I, and IV:</p>
+                        
+                        <!-- Annotated Graph of y = (1 - 3x)/4 -->
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm">
+                            <svg id="worked-line-svg" viewBox="0 0 340 215" class="w-full max-w-[350px] mx-auto h-auto select-none" role="img" aria-label="Annotated graph of y = (1 - 3x)/4 showing negative slope -3/4, y-intercept (0, 1/4), and x-intercept (1/3, 0)"></svg>
+                        </div>
+
+                        <p class="text-xs text-gray-500"><i class="fas fa-check-double text-blue-500 mr-1"></i><strong>Quick Test Points:</strong> At \( x = 0 \), \( y = \frac{1 - 0}{4} = +\frac{1}{4} &gt; 0 \). At \( x = 1 \), \( y = \frac{1 - 3}{4} = -\frac{1}{2} &lt; 0 \) (below the \( x \)-axis to the right of \( \frac{1}{3} \;\checkmark \)).</p>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, <strong>Option B</strong> is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback &amp; Visual Overlays</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[420px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select a graph on the left</p>
+                    <p class="text-sm mt-2">Explore Options A–D to uncover common sign and gradient traps when sketching \( y = \dfrac{1 - 3x}{4} \).</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // SVG Helpers for Option Graphs (A, B, C, D) & Worked / Error Overlays
+        // =========================================================================
+        function solidArrowhead(x1, y1, x2, y2, len, halfW, color) {
+            const ang = Math.atan2(y2 - y1, x2 - x1);
+            const ux = Math.cos(ang), uy = Math.sin(ang);
+            const px = -uy, py = ux;
+            const tx = x2 + ux * 1.2, ty = y2 + uy * 1.2;
+            const bx = tx - ux * len, by = ty - uy * len;
+            return `<polygon points="${tx.toFixed(1)},${ty.toFixed(1)} ${(bx + px * halfW).toFixed(1)},${(by + py * halfW).toFixed(1)} ${(bx - px * halfW).toFixed(1)},${(by - py * halfW).toFixed(1)}" fill="${color}"/>`;
+        }
+
+        /**
+         * Renders an unlabelled linear graph option matching the exam style:
+         * axes with 'x', 'y', and 'O', plus a straight line with double-ended arrows.
+         */
+        function renderLinearOptionSVG(svgId, { x1, y1, x2, y2 }) {
+            const ox = 132, oy = 112;
+            const xMin = 24, xMax = 226;
+            const yBottom = 186, yTop = 26;
+
+            let s = '';
+            // x-axis and y-axis
+            s += `<line x1="${xMin}" y1="${oy}" x2="${xMax}" y2="${oy}" stroke="#111827" stroke-width="1.25"/>`;
+            s += `<line x1="${ox}" y1="${yBottom}" x2="${ox}" y2="${yTop}" stroke="#111827" stroke-width="1.25"/>`;
+
+            // Solid arrowheads at right (+x) and top (+y)
+            s += solidArrowhead(xMax - 10, oy, xMax, oy, 7.5, 3.1, '#111827');
+            s += solidArrowhead(ox, yTop + 10, ox, yTop, 7.5, 3.1, '#111827');
+
+            // Axis labels: x, y, O
+            s += `<text x="${xMax + 7}" y="${oy + 5}" text-anchor="start" font-family="'Times New Roman', Georgia, serif" font-size="16" font-style="italic" fill="#111827">x</text>`;
+            s += `<text x="${ox - 9}" y="${yTop + 4}" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="16" font-style="italic" fill="#111827">y</text>`;
+            s += `<text x="${ox - 7}" y="${oy + 17}" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="15.5" font-style="italic" fill="#111827">O</text>`;
+
+            // Line segment with arrowheads at both ends
+            s += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="#111827" stroke-width="1.35"/>`;
+            s += solidArrowhead(x2, y2, x1, y1, 7.5, 3.1, '#111827');
+            s += solidArrowhead(x1, y1, x2, y2, 7.5, 3.1, '#111827');
+
+            document.getElementById(svgId).innerHTML = s;
+        }
+
+        // Option A: upward slope (+3/4), positive y-int, negative x-int
+        renderLinearOptionSVG('opt-A-svg', { x1: 52, y1: 146, x2: 204, y2: 52 });
+
+        // Option B: downward slope (-3/4), positive y-int, positive x-int  [CORRECT]
+        renderLinearOptionSVG('opt-B-svg', { x1: 54, y1: 56,  x2: 206, y2: 146 });
+
+        // Option C: upward slope (+3/4), negative y-int, positive x-int
+        renderLinearOptionSVG('opt-C-svg', { x1: 52, y1: 162, x2: 204, y2: 88 });
+
+        // Option D: downward slope (-3/4), negative y-int, positive x-int
+        renderLinearOptionSVG('opt-D-svg', { x1: 52, y1: 92,  x2: 204, y2: 166 });
+
+        // =========================================================================
+        // Worked Solution Step 3 Annotated Graph of y = (1 - 3x)/4
+        // =========================================================================
+        (function renderWorkedLine() {
+            const ox = 136, oy = 112, sx = 84, sy = 84;
+            const mapX = (x) => ox + x * sx;
+            const mapY = (y) => oy - y * sy;
+
+            // y = -0.75*x + 0.25 from x = -1.05 to x = 1.65
+            const xStart = -1.05, xEnd = 1.65;
+            const p1 = [mapX(xStart), mapY(-0.75 * xStart + 0.25)];
+            const p2 = [mapX(xEnd),   mapY(-0.75 * xEnd   + 0.25)];
+
+            const xIntPx = mapX(1 / 3);     // x = 1/3
+            const yIntPx = mapY(1 / 4);     // y = 1/4
+
+            let s = '';
+            // Axes
+            s += `<line x1="20" y1="${oy}" x2="312" y2="${oy}" stroke="#374151" stroke-width="1.3"/>`;
+            s += solidArrowhead(302, oy, 312, oy, 7.5, 3.2, '#374151');
+            s += `<line x1="${ox}" y1="202" x2="${ox}" y2="16" stroke="#374151" stroke-width="1.3"/>`;
+            s += solidArrowhead(ox, 26, ox, 16, 7.5, 3.2, '#374151');
+
+            // Slope triangle from (0, 1/4) right by 4/3 to (4/3, -3/4) -> run = 4/3, fall = -1 (slope -3/4)
+            const triX1 = ox, triY1 = yIntPx;
+            const triX2 = mapX(4 / 3), triY2 = mapY(-0.75 * (4 / 3) + 0.25); // y = -3/4
+            s += `<line x1="${triX1}" y1="${triY1}" x2="${triX2}" y2="${triY1}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3.5,3"/>`;
+            s += `<line x1="${triX2}" y1="${triY1}" x2="${triX2}" y2="${triY2}" stroke="#94a3b8" stroke-width="1.2" stroke-dasharray="3.5,3"/>`;
+
+            // Main line in bold emerald/blue
+            s += `<line x1="${p1[0].toFixed(1)}" y1="${p1[1].toFixed(1)}" x2="${p2[0].toFixed(1)}" y2="${p2[1].toFixed(1)}" stroke="#059669" stroke-width="2.4"/>`;
+            s += solidArrowhead(p2[0], p2[1], p1[0], p1[1], 7.5, 3.2, '#059669');
+            s += solidArrowhead(p1[0], p1[1], p2[0], p2[1], 7.5, 3.2, '#059669');
+
+            // Intercept markers
+            s += `<circle cx="${ox}" cy="${yIntPx.toFixed(1)}" r="4" fill="#2563eb" stroke="#ffffff" stroke-width="1.2"/>`;
+            s += `<circle cx="${xIntPx.toFixed(1)}" cy="${oy}" r="4" fill="#059669" stroke="#ffffff" stroke-width="1.2"/>`;
+
+            // Labels
+            s += `<text x="318" y="${oy + 5}" font-family="'Times New Roman', Georgia, serif" font-size="14" font-style="italic" fill="#111827">x</text>`;
+            s += `<text x="${ox - 9}" y="20" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="14" font-style="italic" fill="#111827">y</text>`;
+
+            s += `<rect x="${ox - 82}" y="${yIntPx - 14}" width="72" height="19" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.85"/>`;
+            s += `<text x="${ox - 46}" y="${yIntPx - 1}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#1e40af">(0, +¼) y-int</text>`;
+
+            s += `<rect x="${xIntPx - 6}" y="${oy + 8}" width="80" height="19" rx="4" fill="#d1fae5" stroke="#10b981" stroke-width="0.85"/>`;
+            s += `<text x="${xIntPx + 34}" y="${oy + 21}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">(+⅓, 0) x-int</text>`;
+
+            s += `<rect x="196" y="42" width="124" height="20" rx="4" fill="#fef3c7" stroke="#f59e0b" stroke-width="0.85"/>`;
+            s += `<text x="258" y="55.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#92400e">Slopes down (m = −¾)</text>`;
+
+            document.getElementById('worked-line-svg').innerHTML = s;
+        })();
+
+        // =========================================================================
+        // Mini Visual Overlays for Error Analysis Cards (Options A, B, C, D)
+        // =========================================================================
+        function buildErrorVisual(mode) {
+            const ox = 115, oy = 92;
+            let s = `<svg viewBox="0 0 340 165" class="w-full max-w-[340px] mx-auto h-auto select-none" role="img" aria-label="Comparison graph for Option ${mode}">`;
+            s += `<line x1="20" y1="${oy}" x2="215" y2="${oy}" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<polygon points="215,${oy} 209,${oy - 3} 210.3,${oy} 209,${oy + 3}" fill="#374151"/>`;
+            s += `<line x1="${ox}" y1="156" x2="${ox}" y2="14" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<polygon points="${ox},14 ${ox - 3},20 ${ox},18.7 ${ox + 3},20" fill="#374151"/>`;
+            s += `<text x="220" y="${oy + 4}" font-family="'Times New Roman', Georgia, serif" font-size="12.5" font-style="italic" fill="#111827">x</text>`;
+            s += `<text x="${ox - 7}" y="18" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="12.5" font-style="italic" fill="#111827">y</text>`;
+
+            // True line (downward from positive y-int through positive x-int) shown in emerald
+            s += `<line x1="48" y1="36" x2="188" y2="138" stroke="#059669" stroke-width="2.1"/>`;
+
+            if (mode === 'A') {
+                // Option A: upward line through positive y-int
+                s += `<line x1="48" y1="126" x2="188" y2="44" stroke="#dc2626" stroke-width="2" stroke-dasharray="4.5,3"/>`;
+                s += `<rect x="228" y="28" width="108" height="36" rx="5" fill="#ecfdf5" stroke="#10b981" stroke-width="0.9"/>`;
+                s += `<text x="278" y="43" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">✓ True: m = −¾</text>`;
+                s += `<text x="278" y="57" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#065f46">(slopes downward)</text>`;
+                s += `<rect x="228" y="84" width="108" height="36" rx="5" fill="#fee2e2" stroke="#ef4444" stroke-width="0.9"/>`;
+                s += `<text x="278" y="99" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#991b1b">✗ Opt A: m = +¾</text>`;
+                s += `<text x="278" y="113" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#991b1b">(flipped −3x sign)</text>`;
+            } else if (mode === 'B') {
+                s += `<rect x="222" y="24" width="112" height="52" rx="5" fill="#ecfdf5" stroke="#10b981" stroke-width="1"/>`;
+                s += `<text x="278" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">✓ Downward (m &lt; 0)</text>`;
+                s += `<text x="278" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">✓ y-int = +¼ (&gt; 0)</text>`;
+                s += `<text x="278" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">✓ x-int = +⅓ (&gt; 0)</text>`;
+            } else if (mode === 'C') {
+                // Option C: upward line through negative y-int and positive x-int
+                s += `<line x1="48" y1="142" x2="188" y2="74" stroke="#ea580c" stroke-width="2" stroke-dasharray="4.5,3"/>`;
+                s += `<rect x="222" y="24" width="112" height="54" rx="5" fill="#ffedd5" stroke="#f97316" stroke-width="0.9"/>`;
+                s += `<text x="278" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#9a3412">✗ Opt C: Both flipped</text>`;
+                s += `<text x="278" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#9a3412">m = +¾ (upward)</text>`;
+                s += `<text x="278" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#9a3412">y-int = −¼ (below O)</text>`;
+            } else if (mode === 'D') {
+                // Option D: downward line through negative y-int and positive x-int
+                s += `<line x1="38" y1="64" x2="190" y2="166" stroke="#9333ea" stroke-width="2" stroke-dasharray="4.5,3"/>`;
+                s += `<rect x="222" y="24" width="112" height="54" rx="5" fill="#f3e8ff" stroke="#a855f7" stroke-width="0.9"/>`;
+                s += `<text x="278" y="40" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#6b21a8">✗ Opt D: y-int = −¼</text>`;
+                s += `<text x="278" y="54" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#6b21a8">Slope is right (−¾),</text>`;
+                s += `<text x="278" y="68" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#6b21a8">but crosses y &lt; 0</text>`;
+            }
+
+            s += `</svg>`;
+            return s;
+        }
+
+        // =========================================================================
+        // Error Analysis Feedback Content (LaTeX backslashes doubled in JS strings)
+        // =========================================================================
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">You got the positive \\( y \\)-intercept (\\( +\\frac{1}{4} \\)) right, <strong>but you flipped the sign of the gradient</strong>—making the line slope <em>upwards</em> from left to right instead of <em>downwards</em>.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Reading \\( 1 - 3x \\) as Having a Positive Gradient (\\( +\\frac{3}{4} \\))</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Because the constant \\( 1 \\) is written first in \\( \\dfrac{1 - 3x}{4} \\), it is easy to overlook the <strong>minus sign in front of \\( 3x \\)</strong>:</p>
+                            <div class="text-center font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ y = \\frac{1 - 3x}{4} = \\frac{1}{4} - \\frac{3}{4}x \\implies \\text{gradient } m = -\\frac{3}{4} &lt; 0 \\]
+                            </div>
+                            <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                                ${buildErrorVisual('A')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Test Point (\\( x = 1 \\)):</strong> Substituting \\( x = 1 \\) gives \\( y = \\frac{1 - 3(1)}{4} = -\\frac{1}{2} \\). To the right of the \\( y \\)-axis, the line must drop <em>below</em> the \\( x \\)-axis, not climb higher.
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-3">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-check text-3xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You identified the <strong>negative gradient</strong> (\\( m = -\\frac{3}{4} \\), sloping downwards), the <strong>positive \\( y \\)-intercept</strong> (\\( +\\frac{1}{4} \\)), and the <strong>positive \\( x \\)-intercept</strong> (\\( +\\frac{1}{3} \\)):</p>
+                        <div class="bg-white p-3 rounded-xl border border-green-200 shadow-sm mb-4">
+                            ${buildErrorVisual('B')}
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 mb-4 font-medium text-sm text-gray-700">
+                            \\[ y = -\\frac{3}{4}x + \\frac{1}{4} \\implies y\\text{-int: } \\left(0,\\, \\tfrac{1}{4}\\right), \\quad x\\text{-int: } \\left(\\tfrac{1}{3},\\, 0\\right), \\quad m = -\\frac{3}{4} \\]
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, C, and D on the left to inspect visual overlays of the flipped-gradient and negative-\\( y \\)-intercept traps.
+                        </p>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: false,
+                title: 'If you chose C...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">Option C gets <strong>both</strong> key features backwards: it slopes <em>upwards</em> (positive gradient \\( +\\frac{3}{4} \\)) and crosses the \\( y \\)-axis <em>below</em> the origin (negative \\( y \\)-intercept \\( -\\frac{1}{4} \\)).</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Flipping Both Signs (as if Graphing \\( y = \\dfrac{3x - 1}{4} \\))</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Option C matches \\( y = \\dfrac{3x - 1}{4} = \\frac{3}{4}x - \\frac{1}{4} \\), where the signs of both \\( 1 \\) and \\( -3x \\) in the numerator have been reversed:</p>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ y = \\frac{1 - 3x}{4} = -\\frac{3}{4}x + \\frac{1}{4} \\quad \\big(\\text{NOT } \\tfrac{3}{4}x - \\tfrac{1}{4}\\big) \\]
+                            </div>
+                            <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                                ${buildErrorVisual('C')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Fast \\( y \\)-Intercept Check:</strong> Set \\( x = 0 \\): \\( y = \\frac{1 - 0}{4} = +\\frac{1}{4} &gt; 0 \\). The line must cross the vertical axis <strong>above</strong> \\( O \\), not below it.
+                        </div>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">You nailed the <strong>downward slope</strong> (negative gradient \\( -\\frac{3}{4} \\)), <strong>but you made the \\( y \\)-intercept negative</strong> (crossing below \\( O \\) instead of above \\( O \\))!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Reading the Constant Term as \\( -\\frac{1}{4} \\) Instead of \\( +\\frac{1}{4} \\)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Option D represents a line like \\( y = \\dfrac{-1 - 3x}{4} = -\\frac{3}{4}x - \\frac{1}{4} \\). In \\( y = \\dfrac{1 - 3x}{4} \\), the \\( 1 \\) is <strong>positive</strong>, so at \\( x = 0 \\):</p>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ y(0) = \\frac{1 - 3(0)}{4} = +\\frac{1}{4} &gt; 0 \\quad \\big(\\text{above the } x\\text{-axis}\\big) \\]
+                            </div>
+                            <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                                ${buildErrorVisual('D')}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quadrant Check:</strong> Because \\( y = -\\frac{3}{4}x + \\frac{1}{4} \\) has a positive \\( y \\)-intercept and a negative slope, it enters from Quadrant II, crosses the positive \\( y \\)-axis, crosses the positive \\( x \\)-axis at \\( \\frac{1}{3} \\), and exits into Quadrant IV (matching <strong>Option B</strong>).
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        // =========================================================================
+        // Interactive UI Logic (Option Selection + Step-by-Step Walkthrough)
+        // =========================================================================
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    const circle = b.querySelector('.badge-circle');
+                    circle.classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    circle.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('.badge-circle');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
