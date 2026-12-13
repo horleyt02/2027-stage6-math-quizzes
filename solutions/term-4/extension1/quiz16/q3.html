@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Graphing Products of Functions y = f(x)g(x)</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        /* Subtle halo on SVG tick labels so curves passing nearby never obscure digits */
+        .tick-label {
+            paint-order: stroke;
+            stroke: #ffffff;
+            stroke-width: 2.5px;
+            stroke-linejoin: round;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-7xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, 2x2 Graphical Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-chart-line text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-3 text-gray-800 font-medium">
+                    The graphs of \( y = f(x) \) and \( y = g(x) \) are shown on the axes below.
+                </p>
+
+                <!-- Main Prompt Graph: y = f(x) (solid) and y = g(x) (dashed) -->
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-5 flex justify-center">
+                    <svg id="prompt-svg" viewBox="0 0 380 368" class="w-full max-w-[390px] h-auto select-none" role="img" aria-label="Graphs of y = f(x) and y = g(x)"></svg>
+                </div>
+
+                <p class="mb-5 text-gray-800 font-medium">
+                    Which graph could represent \( y = f(x)\cdot g(x) \) for the domain shown above?
+                </p>
+                
+                <!-- 2x2 Grid of Graphical Options -->
+                <div class="grid grid-cols-1 sm:grid-cols-2 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium flex flex-col" data-value="A">
+                        <div class="flex items-center mb-2 w-full">
+                            <div class="relative w-8 h-8 flex-shrink-0 mr-2">
+                                <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-500">Option A</span>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-100 p-2 w-full flex justify-center">
+                            <svg id="opt-A-svg" viewBox="0 0 280 280" class="w-full h-auto select-none" role="img" aria-label="Option A graph"></svg>
+                        </div>
+                    </button>
+
+                    <!-- Option B -->
+                    <button class="choice-btn p-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium flex flex-col" data-value="B">
+                        <div class="flex items-center mb-2 w-full">
+                            <div class="relative w-8 h-8 flex-shrink-0 mr-2">
+                                <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-500">Option B</span>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-100 p-2 w-full flex justify-center">
+                            <svg id="opt-B-svg" viewBox="0 0 280 280" class="w-full h-auto select-none" role="img" aria-label="Option B graph"></svg>
+                        </div>
+                    </button>
+
+                    <!-- Option C -->
+                    <button class="choice-btn p-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium flex flex-col" data-value="C">
+                        <div class="flex items-center mb-2 w-full">
+                            <div class="relative w-8 h-8 flex-shrink-0 mr-2">
+                                <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-500">Option C</span>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-100 p-2 w-full flex justify-center">
+                            <svg id="opt-C-svg" viewBox="0 0 280 280" class="w-full h-auto select-none" role="img" aria-label="Option C graph"></svg>
+                        </div>
+                    </button>
+
+                    <!-- Option D -->
+                    <button class="choice-btn p-3 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium flex flex-col" data-value="D">
+                        <div class="flex items-center mb-2 w-full">
+                            <div class="relative w-8 h-8 flex-shrink-0 mr-2">
+                                <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                            </div>
+                            <span class="text-sm font-semibold text-gray-500">Option D</span>
+                        </div>
+                        <div class="bg-white rounded-lg border border-gray-100 p-2 w-full flex justify-center">
+                            <svg id="opt-D-svg" viewBox="0 0 280 280" class="w-full h-auto select-none" role="img" aria-label="Option D graph"></svg>
+                        </div>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Zero-Product Rule for x-Intercepts -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Find all \( x \)-intercepts using the Zero-Product Rule</p>
+                        <p class="text-gray-700 text-sm mb-2">A product equals zero whenever <strong>either factor equals zero</strong> (\( f(x)\cdot g(x) = 0 \iff f(x) = 0 \) or \( g(x) = 0 \)):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-sm text-gray-700 space-y-1.5">
+                            <div class="flex items-center"><span class="inline-block w-2.5 h-2.5 rounded-full bg-blue-600 mr-2 flex-shrink-0"></span><span>From solid \( y = f(x) \): \( f(x) = 0 \) at <strong>\( x = 1 \)</strong>.</span></div>
+                            <div class="flex items-center"><span class="inline-block w-2.5 h-2.5 rounded-full bg-slate-700 mr-2 flex-shrink-0"></span><span>From dashed \( y = g(x) \): \( g(x) = 0 \) at <strong>\( x = -3,\; 0,\; 3 \)</strong>.</span></div>
+                            <div class="border-t pt-2 text-center font-bold text-blue-900">
+                                \[ x\text{-intercepts of } f(x)\cdot g(x):\quad x = -3,\; 0,\; 1,\; 3 \]
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-600"><i class="fas fa-filter text-blue-500 mr-1"></i>This immediately eliminates <strong>Option B</strong> and <strong>Option C</strong>, neither of which passes through \( (-3, 0), (0, 0), (1, 0), \) and \( (3, 0) \).</p>
+                    </div>
+                    
+                    <!-- Step 2: Colour-Coded Sign Chart -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Multiply signs across the five intervals</p>
+                        <p class="text-gray-700 text-sm mb-2">The four zeros split the domain into five intervals. Multiply the signs of \( f(x) \) and \( g(x) \) in each strip—paying special attention to \( x &gt; 3 \), where <strong>negative \( \times \) negative \( = \) positive</strong>:</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm">
+                            <svg id="sign-chart-svg" viewBox="0 0 380 232" class="w-full max-w-[390px] mx-auto h-auto select-none" role="img" aria-label="Colour-coded sign chart for y = f(x)g(x)"></svg>
+                        </div>
+                        <div class="grid grid-cols-2 sm:grid-cols-5 gap-1.5 text-[11px] text-center font-semibold mt-2">
+                            <div class="bg-emerald-50 text-emerald-800 border border-emerald-200 rounded p-1.5">\( x &lt; -3 \)<br>\( (+)(+) = + \)</div>
+                            <div class="bg-red-50 text-red-800 border border-red-200 rounded p-1.5">\( -3 &lt; x &lt; 0 \)<br>\( (+)(-) = - \)</div>
+                            <div class="bg-emerald-50 text-emerald-800 border border-emerald-200 rounded p-1.5">\( 0 &lt; x &lt; 1 \)<br>\( (+)(+) = + \)</div>
+                            <div class="bg-red-50 text-red-800 border border-red-200 rounded p-1.5">\( 1 &lt; x &lt; 3 \)<br>\( (-)(+) = - \)</div>
+                            <div class="bg-emerald-50 text-emerald-800 border border-emerald-200 rounded p-1.5 col-span-2 sm:col-span-1">\( x &gt; 3 \)<br>\( (-)(-) = + \)</div>
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Verify Key Ordinates & Confirm Option A -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Check key ordinates to confirm scale &amp; direction</p>
+                        <p class="text-gray-700 text-sm mb-2">Multiply the \( y \)-values at a few grid points to confirm the turning-point heights and rule out Option D:</p>
+                        <div class="bg-white rounded-lg border border-gray-200 overflow-hidden my-2 shadow-sm text-sm">
+                            <table class="w-full text-left border-collapse">
+                                <thead class="bg-gray-100 text-gray-700 text-xs">
+                                    <tr>
+                                        <th class="py-2 px-3 border-b">Test \( x \)</th>
+                                        <th class="py-2 px-3 border-b">\( f(x) \)</th>
+                                        <th class="py-2 px-3 border-b">\( g(x) \)</th>
+                                        <th class="py-2 px-3 border-b">Product \( f(x)\cdot g(x) \)</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-gray-100 text-gray-700">
+                                    <tr>
+                                        <td class="py-2 px-3 font-medium">\( x = -2 \)</td>
+                                        <td class="py-2 px-3">\( \approx +4.5 \)</td>
+                                        <td class="py-2 px-3">\( \approx -3.3 \)</td>
+                                        <td class="py-2 px-3 font-semibold text-red-700">\( \approx -15 \) (below axis)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 font-medium">\( x = 0.5 \)</td>
+                                        <td class="py-2 px-3">\( \approx +1.4 \)</td>
+                                        <td class="py-2 px-3">\( \approx +1.45 \)</td>
+                                        <td class="py-2 px-3 font-semibold text-green-700">\( \approx +2 \) (small positive peak)</td>
+                                    </tr>
+                                    <tr>
+                                        <td class="py-2 px-3 font-medium">\( x = 2 \)</td>
+                                        <td class="py-2 px-3">\( \approx -3.5 \)</td>
+                                        <td class="py-2 px-3">\( \approx +3.3 \)</td>
+                                        <td class="py-2 px-3 font-semibold text-red-700">\( \approx -11.6 \) (below axis)</td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Both outer tails point <strong>upwards</strong> (\( + \)) and the troughs sit near \( -15.5 \) and \( -13.5 \), confirming <strong>Option A</strong> is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback &amp; Visual Overlays</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[420px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select a graph on the left</p>
+                    <p class="text-sm mt-2">Explore Options A–D to uncover common traps—such as adding or subtracting ordinates, using curve intersections as zeros, or reversing product signs.</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // =========================================================================
+        // Exact Underlying Functions from the Prompt Grid
+        // Solid parabola:  f(x) = -0.5*(x + 2)^2 + 4.5   (vertex (-2, 4.5), zero at x = 1, f(0) = 2.5)
+        // Dashed cubic:    g(x) = -(1/3)*x*(x^2 - 9)     (zeros at x = -3, 0, 3, max ~3.46 at x = sqrt(3))
+        // =========================================================================
+        const fnF = (x) => -0.5 * (x + 2) * (x + 2) + 4.5;
+        const fnG = (x) => -(1 / 3) * x * (x * x - 9);
+        const fnProd = (x) => fnF(x) * fnG(x);        // Option A: f(x) * g(x)
+        const fnDiff = (x) => fnG(x) - fnF(x);        // Option B: g(x) - f(x)
+        const fnSum  = (x) => fnF(x) + fnG(x);        // Option C: f(x) + g(x)
+        const fnNegP = (x) => -fnF(x) * fnG(x);       // Option D: -f(x) * g(x)
+
+        /**
+         * Builds a smooth SVG path string and optional tangent-aligned arrowheads
+         * for a mathematical function y = fn(x).
+         */
+        function sampleCurve(fn, xMin, xMax, steps, mapX, mapY) {
+            const pts = [];
+            for (let i = 0; i <= steps; i++) {
+                const x = xMin + (i / steps) * (xMax - xMin);
+                const y = fn(x);
+                pts.push([mapX(x), mapY(y)]);
+            }
+            const d = pts.map((p, idx) => `${idx === 0 ? 'M' : 'L'} ${p[0].toFixed(2)} ${p[1].toFixed(2)}`).join(' ');
+            return { d, pts };
+        }
+
+        /**
+         * Creates a filled triangular arrowhead polygon at tip (x2, y2) pointing along (x1, y1) -> (x2, y2).
+         */
+        function makeArrowPolygon(x1, y1, x2, y2, size, color) {
+            const angle = Math.atan2(y2 - y1, x2 - x1);
+            const ux = Math.cos(angle);
+            const uy = Math.sin(angle);
+            const px = -uy;
+            const py = ux;
+            // Extend tip slightly forward so stroke cap doesn't poke past triangle point
+            const tipX = x2 + ux * 1.5;
+            const tipY = y2 + uy * 1.5;
+            const baseX = tipX - ux * size;
+            const baseY = tipY - uy * size;
+            const halfW = size * 0.48;
+            const p1 = `${tipX.toFixed(2)},${tipY.toFixed(2)}`;
+            const p2 = `${(baseX + px * halfW).toFixed(2)},${(baseY + py * halfW).toFixed(2)}`;
+            const p3 = `${(baseX - px * halfW).toFixed(2)},${(baseY - py * halfW).toFixed(2)}`;
+            return `<polygon points="${p1} ${p2} ${p3}" fill="${color}"/>`;
+        }
+
+        /**
+         * Creates an open V-shaped axis arrowhead at (tipX, tipY) pointing in direction (dx, dy).
+         */
+        function makeAxisVArrow(tipX, tipY, dx, dy, len, halfSpread, strokeWidth) {
+            const bx = tipX - dx * len;
+            const by = tipY - dy * len;
+            const px = -dy;
+            const py = dx;
+            const xA = (bx + px * halfSpread).toFixed(2);
+            const yA = (by + py * halfSpread).toFixed(2);
+            const xB = (bx - px * halfSpread).toFixed(2);
+            const yB = (by - py * halfSpread).toFixed(2);
+            return `<path d="M ${xA} ${yA} L ${tipX.toFixed(2)} ${tipY.toFixed(2)} L ${xB} ${yB}" fill="none" stroke="#111827" stroke-width="${strokeWidth}" stroke-linecap="round" stroke-linejoin="round"/>`;
+        }
+
+        /**
+         * Renders a complete coordinate grid + curve(s) inside a target SVG configuration.
+         */
+        function buildCoordinateGraph({
+            ox, oy, sx, sy,
+            yTickMin, yTickMax,
+            axisFontSize, tickFontSize, tickHalfLen,
+            curves, extraMarkup = ''
+        }) {
+            const mapX = (x) => ox + x * sx;
+            const mapY = (y) => oy - y * sy;
+
+            const xLeft = mapX(-4.65);
+            const xRight = mapX(4.65);
+            const yTop = mapY(yTickMax + 1.05);
+            const yBottom = mapY(yTickMin - 1.05);
+
+            let svg = '';
+
+            // Axes lines
+            svg += `<line x1="${xLeft.toFixed(2)}" y1="${oy}" x2="${xRight.toFixed(2)}" y2="${oy}" stroke="#111827" stroke-width="1.35"/>`;
+            svg += `<line x1="${ox}" y1="${yBottom.toFixed(2)}" x2="${ox}" y2="${yTop.toFixed(2)}" stroke="#111827" stroke-width="1.35"/>`;
+
+            // Open V-arrowheads at all four axis ends (matching the exam style)
+            svg += makeAxisVArrow(xRight, oy, 1, 0, 6.5, 3.8, 1.3);
+            svg += makeAxisVArrow(xLeft, oy, -1, 0, 6.5, 3.8, 1.3);
+            svg += makeAxisVArrow(ox, yTop, 0, -1, 6.5, 3.8, 1.3);
+            svg += makeAxisVArrow(ox, yBottom, 0, 1, 6.5, 3.8, 1.3);
+
+            // Axis labels x and y
+            svg += `<text x="${(xRight + 8).toFixed(2)}" y="${(oy + 4).toFixed(2)}" text-anchor="start" font-family="'Times New Roman', Georgia, serif" font-size="${axisFontSize}" font-style="italic" fill="#111827">x</text>`;
+            svg += `<text x="${ox}" y="${(yTop - 5).toFixed(2)}" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="${axisFontSize}" font-style="italic" fill="#111827">y</text>`;
+
+            // X-axis ticks & integer labels (-4 to 4, excluding 0)
+            for (let xi = -4; xi <= 4; xi++) {
+                if (xi === 0) continue;
+                const px = mapX(xi);
+                const label = xi < 0 ? `−${Math.abs(xi)}` : `${xi}`;
+                svg += `<line x1="${px.toFixed(2)}" y1="${(oy - tickHalfLen).toFixed(2)}" x2="${px.toFixed(2)}" y2="${(oy + tickHalfLen).toFixed(2)}" stroke="#111827" stroke-width="1.15"/>`;
+                svg += `<text class="tick-label" x="${px.toFixed(2)}" y="${(oy + tickHalfLen + tickFontSize + 2).toFixed(2)}" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="${tickFontSize}" fill="#111827">${label}</text>`;
+            }
+
+            // Y-axis ticks & integer labels (yTickMin to yTickMax, excluding 0)
+            for (let yi = yTickMin; yi <= yTickMax; yi++) {
+                if (yi === 0) continue;
+                const py = mapY(yi);
+                const label = yi < 0 ? `−${Math.abs(yi)}` : `${yi}`;
+                svg += `<line x1="${(ox - tickHalfLen).toFixed(2)}" y1="${py.toFixed(2)}" x2="${(ox + tickHalfLen).toFixed(2)}" y2="${py.toFixed(2)}" stroke="#111827" stroke-width="1.1"/>`;
+                svg += `<text class="tick-label" x="${(ox - tickHalfLen - 2.5).toFixed(2)}" y="${(py + tickFontSize * 0.34).toFixed(2)}" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="${tickFontSize}" fill="#111827">${label}</text>`;
+            }
+
+            // Plot curves
+            curves.forEach((c) => {
+                const { d, pts } = sampleCurve(c.fn, c.xMin, c.xMax, 130, mapX, mapY);
+                const dashAttr = c.dashed ? ` stroke-dasharray="${c.dashPattern || '6,3.8'}"` : '';
+                svg += `<path d="${d}" fill="none" stroke="${c.color || '#111827'}" stroke-width="${c.strokeWidth || 2}" stroke-linecap="round" stroke-linejoin="round"${dashAttr}/>`;
+                if (c.arrowStart !== false) {
+                    svg += makeArrowPolygon(pts[2][0], pts[2][1], pts[0][0], pts[0][1], c.arrowSize || 7.5, c.color || '#111827');
+                }
+                if (c.arrowEnd !== false) {
+                    const n = pts.length - 1;
+                    svg += makeArrowPolygon(pts[n - 2][0], pts[n - 2][1], pts[n][0], pts[n][1], c.arrowSize || 7.5, c.color || '#111827');
+                }
+            });
+
+            svg += extraMarkup;
+            return svg;
+        }
+
+        // 1. Populate Main Prompt SVG
+        document.getElementById('prompt-svg').innerHTML = buildCoordinateGraph({
+            ox: 190, oy: 128, sx: 34, sy: 13,
+            yTickMin: -16, yTickMax: 8,
+            axisFontSize: 15, tickFontSize: 10.5, tickHalfLen: 3.8,
+            curves: [
+                { fn: fnF, xMin: -4.42, xMax: 4.40, strokeWidth: 2.1, arrowSize: 8.5, color: '#111827', dashed: false },
+                { fn: fnG, xMin: -3.95, xMax: 4.35, strokeWidth: 2.1, arrowSize: 8.5, color: '#111827', dashed: true, dashPattern: '6,3.8' }
+            ],
+            extraMarkup: `
+                <text x="112" y="58" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="14.5" font-style="italic" fill="#111827">y = f(x)</text>
+                <text x="278" y="74" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="14.5" font-style="italic" fill="#111827">y = g(x)</text>
+            `
+        });
+
+        // 2. Populate 2x2 Option SVGs (A, B, C, D)
+        document.getElementById('opt-A-svg').innerHTML = buildCoordinateGraph({
+            ox: 140, oy: 99, sx: 24.5, sy: 9.4,
+            yTickMin: -16, yTickMax: 8,
+            axisFontSize: 12.5, tickFontSize: 7.3, tickHalfLen: 2.8,
+            curves: [
+                { fn: fnProd, xMin: -3.33, xMax: 3.15, strokeWidth: 1.75, arrowSize: 7, color: '#111827' }
+            ]
+        });
+
+        document.getElementById('opt-B-svg').innerHTML = buildCoordinateGraph({
+            ox: 140, oy: 99, sx: 24.5, sy: 9.4,
+            yTickMin: -16, yTickMax: 8,
+            axisFontSize: 12.5, tickFontSize: 7.3, tickHalfLen: 2.8,
+            curves: [
+                { fn: fnDiff, xMin: -4.10, xMax: 4.36, strokeWidth: 1.75, arrowSize: 7, color: '#111827' }
+            ]
+        });
+
+        document.getElementById('opt-C-svg').innerHTML = buildCoordinateGraph({
+            ox: 140, oy: 99, sx: 24.5, sy: 9.4,
+            yTickMin: -16, yTickMax: 8,
+            axisFontSize: 12.5, tickFontSize: 7.3, tickHalfLen: 2.8,
+            curves: [
+                { fn: fnSum, xMin: -3.68, xMax: 3.63, strokeWidth: 1.75, arrowSize: 7, color: '#111827' }
+            ]
+        });
+
+        document.getElementById('opt-D-svg').innerHTML = buildCoordinateGraph({
+            ox: 140, oy: 174.2, sx: 24.5, sy: 9.4,
+            yTickMin: -8, yTickMax: 16,
+            axisFontSize: 12.5, tickFontSize: 7.3, tickHalfLen: 2.8,
+            curves: [
+                { fn: fnNegP, xMin: -3.33, xMax: 3.15, strokeWidth: 1.75, arrowSize: 7, color: '#111827' }
+            ]
+        });
+
+        // 3. Populate Worked Solution Step 2 Colour-Coded Sign Chart SVG
+        (function renderSignChart() {
+            const ox = 190, oy = 100, sx = 38, sy = 7.4;
+            const mapX = (x) => ox + x * sx;
+            const mapY = (y) => oy - y * sy;
+
+            const xL = mapX(-4.35), xN3 = mapX(-3), x0 = mapX(0), x1 = mapX(1), x3 = mapX(3), xR = mapX(4.35);
+            const topY = 28, botY = 222;
+
+            let s = '';
+            // Shaded vertical sign strips
+            s += `<rect x="${xL}" y="${topY}" width="${xN3 - xL}" height="${botY - topY}" fill="#ecfdf5" opacity="0.8"/>`;
+            s += `<rect x="${xN3}" y="${topY}" width="${x0 - xN3}" height="${botY - topY}" fill="#fef2f2" opacity="0.85"/>`;
+            s += `<rect x="${x0}" y="${topY}" width="${x1 - x0}" height="${botY - topY}" fill="#ecfdf5" opacity="0.8"/>`;
+            s += `<rect x="${x1}" y="${topY}" width="${x3 - x1}" height="${botY - topY}" fill="#fef2f2" opacity="0.85"/>`;
+            s += `<rect x="${x3}" y="${topY}" width="${xR - x3}" height="${botY - topY}" fill="#ecfdf5" opacity="0.8"/>`;
+
+            // Top sign badges
+            const strips = [
+                { cx: (xL + xN3) / 2, label: '+', pos: true },
+                { cx: (xN3 + x0) / 2, label: '−', pos: false },
+                { cx: (x0 + x1) / 2,  label: '+', pos: true },
+                { cx: (x1 + x3) / 2,  label: '−', pos: false },
+                { cx: (x3 + xR) / 2,  label: '+', pos: true }
+            ];
+            strips.forEach((st) => {
+                const fill = st.pos ? '#d1fae5' : '#fee2e2';
+                const stroke = st.pos ? '#10b981' : '#ef4444';
+                const txt = st.pos ? '#065f46' : '#991b1b';
+                s += `<rect x="${(st.cx - 13).toFixed(1)}" y="6" width="26" height="18" rx="5" fill="${fill}" stroke="${stroke}" stroke-width="1"/>`;
+                s += `<text x="${st.cx.toFixed(1)}" y="19" text-anchor="middle" font-family="Inter, sans-serif" font-size="12" font-weight="800" fill="${txt}">${st.label}</text>`;
+            });
+
+            // Vertical zero-divider dashed lines
+            [-3, 0, 1, 3].forEach((xz) => {
+                const px = mapX(xz);
+                s += `<line x1="${px}" y1="${topY}" x2="${px}" y2="${botY}" stroke="#6b7280" stroke-width="1" stroke-dasharray="3.5,3"/>`;
+            });
+
+            // Axes
+            s += `<line x1="${xL - 6}" y1="${oy}" x2="${xR + 8}" y2="${oy}" stroke="#374151" stroke-width="1.25"/>`;
+            s += `<line x1="${ox}" y1="${botY}" x2="${ox}" y2="${topY}" stroke="#374151" stroke-width="1.25"/>`;
+
+            // Faint original f(x) and g(x) for reference
+            const fRef = sampleCurve(fnF, -4.2, 4.1, 80, mapX, mapY);
+            const gRef = sampleCurve(fnG, -3.9, 4.1, 80, mapX, mapY);
+            s += `<path d="${fRef.d}" fill="none" stroke="#9ca3af" stroke-width="1.2" opacity="0.6"/>`;
+            s += `<path d="${gRef.d}" fill="none" stroke="#9ca3af" stroke-width="1.2" stroke-dasharray="4,3" opacity="0.6"/>`;
+
+            // Product curve colour-coded by interval sign!
+            const intervals = [
+                { a: -3.33, b: -3, color: '#059669', aStart: true, aEnd: false },
+                { a: -3,    b: 0,  color: '#dc2626', aStart: false, aEnd: false },
+                { a: 0,     b: 1,  color: '#059669', aStart: false, aEnd: false },
+                { a: 1,     b: 3,  color: '#dc2626', aStart: false, aEnd: false },
+                { a: 3,     b: 3.15, color: '#059669', aStart: false, aEnd: true }
+            ];
+            intervals.forEach((seg) => {
+                const { d, pts } = sampleCurve(fnProd, seg.a, seg.b, 45, mapX, mapY);
+                s += `<path d="${d}" fill="none" stroke="${seg.color}" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+                if (seg.aStart) s += makeArrowPolygon(pts[2][0], pts[2][1], pts[0][0], pts[0][1], 7, seg.color);
+                if (seg.aEnd) {
+                    const n = pts.length - 1;
+                    s += makeArrowPolygon(pts[n - 2][0], pts[n - 2][1], pts[n][0], pts[n][1], 7, seg.color);
+                }
+            });
+
+            // Highlighted zero dots & labels
+            [
+                { x: -3, dx: -9, dy: 14, lbl: '−3' },
+                { x: 0,  dx: -8, dy: 14, lbl: '0' },
+                { x: 1,  dx: 8,  dy: 14, lbl: '1' },
+                { x: 3,  dx: 9,  dy: 14, lbl: '3' }
+            ].forEach((z) => {
+                const px = mapX(z.x);
+                s += `<circle cx="${px}" cy="${oy}" r="3.8" fill="#1d4ed8" stroke="#ffffff" stroke-width="1.2"/>`;
+                s += `<text class="tick-label" x="${px + z.dx}" y="${oy + z.dy}" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="700" fill="#1e3a8a">${z.lbl}</text>`;
+            });
+
+            document.getElementById('sign-chart-svg').innerHTML = s;
+        })();
+
+        // =========================================================================
+        // Mini Visual Overlay Builders for Error Analysis Cards (Options A, B, C, D)
+        // =========================================================================
+        function buildOptionAOverlaySVG() {
+            const ox = 175, oy = 84, sx = 34, sy = 6.8;
+            const mapX = (x) => ox + x * sx;
+            const mapY = (y) => oy - y * sy;
+            const prod = sampleCurve(fnProd, -3.33, 3.15, 110, mapX, mapY);
+            let s = `<svg viewBox="0 0 350 205" class="w-full max-w-[350px] mx-auto h-auto select-none" role="img" aria-label="Verified Option A product graph">`;
+            s += `<line x1="20" y1="${oy}" x2="332" y2="${oy}" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<line x1="${ox}" y1="196" x2="${ox}" y2="12" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<path d="${prod.d}" fill="none" stroke="#059669" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round"/>`;
+            s += makeArrowPolygon(prod.pts[2][0], prod.pts[2][1], prod.pts[0][0], prod.pts[0][1], 7.5, '#059669');
+            const n = prod.pts.length - 1;
+            s += makeArrowPolygon(prod.pts[n - 2][0], prod.pts[n - 2][1], prod.pts[n][0], prod.pts[n][1], 7.5, '#059669');
+            [-3, 0, 1, 3].forEach((xz) => {
+                s += `<circle cx="${mapX(xz)}" cy="${oy}" r="3.6" fill="#059669" stroke="#ffffff" stroke-width="1.1"/>`;
+            });
+            s += `<circle cx="${mapX(0.5)}" cy="${mapY(fnProd(0.5))}" r="3.2" fill="#2563eb"/>`;
+            s += `<rect x="22" y="16" width="114" height="20" rx="4" fill="#d1fae5" stroke="#10b981" stroke-width="0.9"/>`;
+            s += `<text x="79" y="29.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">1. Zeros: −3, 0, 1, 3</text>`;
+            s += `<rect x="222" y="16" width="118" height="20" rx="4" fill="#dbeafe" stroke="#3b82f6" stroke-width="0.9"/>`;
+            s += `<text x="281" y="29.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#1e40af">2. x &gt; 3: (−)(−) = + ↑</text>`;
+            s += `<rect x="196" y="54" width="108" height="19" rx="4" fill="#ede9fe" stroke="#8b5cf6" stroke-width="0.9"/>`;
+            s += `<text x="250" y="67" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#5b21b6">Peak ≈ (0.5, 2)</text>`;
+            s += `<text x="${mapX(-1.7)}" y="${mapY(-15.4) + 12}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">≈ −15.4</text>`;
+            s += `<text x="${mapX(2.35)}" y="${mapY(-13.5) + 12}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">≈ −13.5</text>`;
+            s += `</svg>`;
+            return s;
+        }
+
+        function buildOptionBOverlaySVG() {
+            const ox = 175, oy = 90, sx = 33, sy = 7.6;
+            const mapX = (x) => ox + x * sx;
+            const mapY = (y) => oy - y * sy;
+            const fC = sampleCurve(fnF, -4.3, 3.2, 80, mapX, mapY);
+            const gC = sampleCurve(fnG, -3.9, 3.5, 80, mapX, mapY);
+            const bC = sampleCurve(fnDiff, -4.1, 4.35, 100, mapX, mapY);
+            // Intersections where f(x) = g(x): x ≈ -3.41 and x ≈ 0.54
+            const xInt1 = -3.412, xInt2 = 0.537;
+            let s = `<svg viewBox="0 0 350 190" class="w-full max-w-[350px] mx-auto h-auto select-none" role="img" aria-label="Option B intersection vs zero-product overlay">`;
+            s += `<line x1="18" y1="${oy}" x2="332" y2="${oy}" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<line x1="${ox}" y1="180" x2="${ox}" y2="12" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<path d="${fC.d}" fill="none" stroke="#64748b" stroke-width="1.3" opacity="0.65"/>`;
+            s += `<path d="${gC.d}" fill="none" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4,3" opacity="0.65"/>`;
+            s += `<path d="${bC.d}" fill="none" stroke="#dc2626" stroke-width="2.1" stroke-dasharray="5,3"/>`;
+            // Dashed vertical drop lines from f(x)=g(x) intersections down to Option B's false x-intercepts
+            [xInt1, xInt2].forEach((xi) => {
+                const px = mapX(xi), py = mapY(fnF(xi));
+                s += `<line x1="${px}" y1="${py}" x2="${px}" y2="${oy}" stroke="#ef4444" stroke-width="1.2" stroke-dasharray="2.5,2"/>`;
+                s += `<circle cx="${px}" cy="${py}" r="3.4" fill="#ef4444"/>`;
+                s += `<circle cx="${px}" cy="${oy}" r="3.4" fill="#ffffff" stroke="#dc2626" stroke-width="1.8"/>`;
+            });
+            // True zero-product x-intercepts in green
+            [-3, 0, 1, 3].forEach((xz) => {
+                s += `<circle cx="${mapX(xz)}" cy="${oy}" r="3.5" fill="#059669"/>`;
+            });
+            s += `<circle cx="${ox}" cy="${mapY(-2.5)}" r="3.5" fill="#dc2626"/>`;
+            s += `<rect x="20" y="14" width="152" height="20" rx="4" fill="#fee2e2" stroke="#ef4444" stroke-width="0.9"/>`;
+            s += `<text x="96" y="27.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#991b1b">✗ Option B: g(x) − f(x) = 0</text>`;
+            s += `<rect x="184" y="132" width="150" height="36" rx="5" fill="#ecfdf5" stroke="#10b981" stroke-width="0.9"/>`;
+            s += `<text x="259" y="147" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">✓ True zeros: −3, 0, 1, 3</text>`;
+            s += `<text x="259" y="161" text-anchor="middle" font-family="Inter, sans-serif" font-size="9" fill="#065f46">At x = 0: 2.5 × 0 = 0 (not −2.5)</text>`;
+            s += `</svg>`;
+            return s;
+        }
+
+        function buildOptionCOverlaySVG() {
+            const ox = 175, oy = 84, sx = 34, sy = 6.8;
+            const mapX = (x) => ox + x * sx;
+            const mapY = (y) => oy - y * sy;
+            const cCurve = sampleCurve(fnSum, -3.68, 3.63, 100, mapX, mapY);
+            const aCurve = sampleCurve(fnProd, -3.33, 3.15, 100, mapX, mapY);
+            let s = `<svg viewBox="0 0 350 200" class="w-full max-w-[350px] mx-auto h-auto select-none" role="img" aria-label="Option C sum vs product comparison">`;
+            s += `<line x1="18" y1="${oy}" x2="332" y2="${oy}" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<line x1="${ox}" y1="192" x2="${ox}" y2="12" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<path d="${aCurve.d}" fill="none" stroke="#059669" stroke-width="2.0" opacity="0.85"/>`;
+            s += `<path d="${cCurve.d}" fill="none" stroke="#ea580c" stroke-width="2.1" stroke-dasharray="5,3"/>`;
+            // Highlight vertical discrepancy at x = -3 and x = 0
+            s += `<line x1="${mapX(-3)}" y1="${oy}" x2="${mapX(-3)}" y2="${mapY(4)}" stroke="#ea580c" stroke-width="1.8"/>`;
+            s += `<circle cx="${mapX(-3)}" cy="${mapY(4)}" r="3.6" fill="#ea580c"/>`;
+            s += `<circle cx="${mapX(-3)}" cy="${oy}" r="3.6" fill="#059669"/>`;
+            s += `<line x1="${ox}" y1="${oy}" x2="${ox}" y2="${mapY(2.5)}" stroke="#ea580c" stroke-width="1.8"/>`;
+            s += `<circle cx="${ox}" cy="${mapY(2.5)}" r="3.6" fill="#ea580c"/>`;
+            s += `<circle cx="${ox}" cy="${oy}" r="3.6" fill="#059669"/>`;
+            s += `<rect x="20" y="14" width="142" height="20" rx="4" fill="#ffedd5" stroke="#f97316" stroke-width="0.9"/>`;
+            s += `<text x="91" y="27.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#9a3412">✗ Option C: f(x) + g(x)</text>`;
+            s += `<text x="${mapX(-3) - 6}" y="${mapY(4) - 6}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#c2410c">4 + 0 = 4</text>`;
+            s += `<text x="${ox + 44}" y="${mapY(2.5) - 2}" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#c2410c">2.5 + 0 = 2.5</text>`;
+            s += `<rect x="195" y="18" width="140" height="20" rx="4" fill="#d1fae5" stroke="#10b981" stroke-width="0.9"/>`;
+            s += `<text x="265" y="31.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">✓ Product: f(x)·g(x)</text>`;
+            s += `</svg>`;
+            return s;
+        }
+
+        function buildOptionDOverlaySVG() {
+            const ox = 175, oy = 102, sx = 34, sy = 5.4;
+            const mapX = (x) => ox + x * sx;
+            const mapY = (y) => oy - y * sy;
+            const aCurve = sampleCurve(fnProd, -3.28, 3.12, 100, mapX, mapY);
+            const dCurve = sampleCurve(fnNegP, -3.28, 3.12, 100, mapX, mapY);
+            let s = `<svg viewBox="0 0 350 204" class="w-full max-w-[350px] mx-auto h-auto select-none" role="img" aria-label="Option D inverted sign reflection comparison">`;
+            s += `<line x1="18" y1="${oy}" x2="332" y2="${oy}" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<line x1="${ox}" y1="196" x2="${ox}" y2="10" stroke="#374151" stroke-width="1.2"/>`;
+            s += `<path d="${dCurve.d}" fill="none" stroke="#9333ea" stroke-width="1.9" stroke-dasharray="5,3"/>`;
+            s += `<path d="${aCurve.d}" fill="none" stroke="#059669" stroke-width="2.2"/>`;
+            const n = aCurve.pts.length - 1;
+            s += makeArrowPolygon(aCurve.pts[n - 2][0], aCurve.pts[n - 2][1], aCurve.pts[n][0], aCurve.pts[n][1], 7, '#059669');
+            s += makeArrowPolygon(dCurve.pts[n - 2][0], dCurve.pts[n - 2][1], dCurve.pts[n][0], dCurve.pts[n][1], 7, '#9333ea');
+            [-3, 0, 1, 3].forEach((xz) => {
+                s += `<circle cx="${mapX(xz)}" cy="${oy}" r="3.4" fill="#1f2937"/>`;
+            });
+            s += `<rect x="18" y="12" width="144" height="20" rx="4" fill="#f3e8ff" stroke="#a855f7" stroke-width="0.9"/>`;
+            s += `<text x="90" y="25.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#6b21a8">✗ Option D: −f(x)·g(x)</text>`;
+            s += `<rect x="206" y="26" width="132" height="20" rx="4" fill="#d1fae5" stroke="#10b981" stroke-width="0.9"/>`;
+            s += `<text x="272" y="39.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#065f46">✓ x &gt; 3: (−)(−) = + ↑</text>`;
+            s += `<rect x="206" y="158" width="132" height="20" rx="4" fill="#f3e8ff" stroke="#a855f7" stroke-width="0.9"/>`;
+            s += `<text x="272" y="171.5" text-anchor="middle" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#6b21a8">✗ False downward tail</text>`;
+            s += `</svg>`;
+            return s;
+        }
+
+        // =========================================================================
+        // Error Analysis Feedback Content (LaTeX backslashes doubled in JS strings)
+        // =========================================================================
+        const feedbackData = {
+            'A': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-2">
+                        <div class="w-16 h-16 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-3">
+                            <i class="fas fa-check text-3xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You applied the zero-product rule to locate all four \\( x \\)-intercepts (\\( x = -3, 0, 1, 3 \\)) and multiplied the interval signs accurately—including recognising that \\( (-)\\times(-) = (+) \\) for \\( x &gt; 3 \\):</p>
+                        <div class="bg-white p-3 rounded-xl border border-green-200 shadow-sm mb-4">
+                            ${buildOptionAOverlaySVG()}
+                        </div>
+                        <div class="bg-gray-50 p-3 rounded-lg border border-gray-200 mb-4 font-medium text-sm text-gray-700">
+                            \\[ f(x)\\cdot g(x) = 0 \\iff f(x) = 0 \\;\\text{ or }\\; g(x) = 0 \\implies x \\in \\{-3,\\, 0,\\, 1,\\, 3\\} \\]
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options B, C, and D on the left to inspect visual overlays of the intersection, addition-of-ordinates, and reversed-sign traps.
+                        </p>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">Look where Option B crosses the \\( x \\)-axis: around \\( x \\approx -3.4 \\) and \\( x \\approx 0.55 \\), which are the points where the two curves <strong>intersect</strong> (\\( f(x) = g(x) \\)), rather than where either curve equals zero.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Subtracting Ordinates (\\( y = g(x) - f(x) \\)) &amp; Using Intersections as Zeros</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Option B actually graphs the <strong>difference</strong> \\( y = g(x) - f(x) \\), which equals \\( 0 \\) when \\( f(x) = g(x) \\). For a <strong>product</strong> \\( y = f(x)\\cdot g(x) \\), intersections do <em>not</em> give \\( x \\)-intercepts—zeros of either function do:</p>
+                            <div class="text-center font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ f(x) = 0 \\;\\text{ or }\\; g(x) = 0 \\implies f(x)\\cdot g(x) = 0 \\]
+                            </div>
+                            <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                                ${buildOptionBOverlaySVG()}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Quick Point Check (\\( x = 0 \\)):</strong> From the given graph, \\( f(0) = 2.5 \\) and \\( g(0) = 0 \\). Multiplying gives \\( 2.5 \\times 0 = 0 \\) (the origin), whereas Option B plots \\( 0 - 2.5 = -2.5 \\).
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: false,
+                title: 'If you chose C...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">Look at \\( x = 0 \\) and \\( x = -3 \\) on Option C: instead of hitting \\( y = 0 \\) when \\( g(x) = 0 \\), the curve passes through \\( (0, 2.5) \\) and \\( (-3, 4) \\).</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Adding Ordinates (\\( y = f(x) + g(x) \\)) Instead of Multiplying Them</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Option C sketches the <strong>sum</strong> \\( y = f(x) + g(x) \\) rather than the <strong>product</strong> \\( y = f(x)\\cdot g(x) \\). Whenever one curve touches the \\( x \\)-axis (height \\( 0 \\)), multiplying forces the product onto the \\( x \\)-axis:</p>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\text{At } x = 0:\\quad f(0)\\cdot g(0) = 2.5 \\times 0 = 0 \\quad \\big(\\text{NOT } 2.5 + 0 = 2.5\\big) \\]
+                            </div>
+                            <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                                ${buildOptionCOverlaySVG()}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Zero-Multiplier Rule:</strong> Zero times <em>anything</em> is zero. Since \\( g(-3) = 0, g(0) = 0, f(1) = 0, \\) and \\( g(3) = 0 \\), the product graph must cross the \\( x \\)-axis at all four locations.
+                        </div>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">You found all four \\( x \\)-intercepts (\\( x = -3, 0, 1, 3 \\)) accurately. However, every single interval on Option D is <strong>upside down</strong>—sketching \\( y = -f(x)\\cdot g(x) \\) instead of \\( y = f(x)\\cdot g(x) \\).</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Assuming Two Downward Curves Multiply to a Downward Curve</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>For \\( x &gt; 3 \\), both \\( y = f(x) \\) and \\( y = g(x) \\) point steeply downwards below the \\( x \\)-axis, which makes it tempting to pick a graph whose right arrow also points downwards. But both functions have <strong>negative</strong> \\( y \\)-values there:</p>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ \\text{For } x &gt; 3:\\quad \\underbrace{f(x)}_{(-)} \\times \\underbrace{g(x)}_{(-)} = (+) \\implies \\text{Curve goes UP} \\]
+                            </div>
+                            <div class="bg-gray-50 p-2.5 rounded-lg border border-gray-200">
+                                ${buildOptionDOverlaySVG()}
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Sign Check at \\( x = -2 \\):</strong> At \\( x = -2 \\), solid \\( f(-2) \\approx +4.5 \\) (above axis) and dashed \\( g(-2) \\approx -3.3 \\) (below axis), so \\( f(-2)\\cdot g(-2) \\approx -15 &lt; 0 \\)—confirming Option A, not Option D (\\( +15 \\)).
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        // =========================================================================
+        // Interactive UI Logic (Option Selection + Step-by-Step Walkthrough)
+        // =========================================================================
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    const circle = b.querySelector('.badge-circle');
+                    circle.classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    circle.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('.badge-circle');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
