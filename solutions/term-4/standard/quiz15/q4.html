@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Math Solution Explorer - Surface Area of a Triangular Prism</title>
+    
+    <!-- Tailwind CSS for styling -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- FontAwesome for icons -->
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    
+    <!-- MathJax for rendering mathematical notation -->
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            startup: {
+                typeset: true
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+            color: #1f2937;
+        }
+        .step-container {
+            transition: all 0.4s ease;
+        }
+        .step-hidden {
+            display: none;
+            opacity: 0;
+            transform: translateY(10px);
+        }
+        .step-visible {
+            display: block;
+            opacity: 1;
+            transform: translateY(0);
+        }
+        .choice-btn {
+            transition: all 0.2s ease-in-out;
+        }
+        .correct-answer {
+            background-color: #d1fae5;
+            border-color: #10b981;
+            color: #065f46;
+        }
+        .incorrect-answer {
+            background-color: #fee2e2;
+            border-color: #ef4444;
+            color: #991b1b;
+        }
+        .fade-in {
+            animation: fadeIn 0.4s ease-in-out forwards;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 md:p-8 flex flex-col items-center">
+
+    <div class="max-w-6xl w-full grid grid-cols-1 lg:grid-cols-2 gap-6">
+        
+        <!-- LEFT COLUMN: Problem, Prism Diagram, Options, and Worked Solution -->
+        <div class="bg-white rounded-2xl shadow-lg p-6 flex flex-col h-full border border-gray-200">
+            <div class="flex items-center mb-4 border-b pb-3">
+                <div class="w-10 h-10 bg-blue-100 rounded-full flex items-center justify-center mr-3 text-blue-600">
+                    <i class="fas fa-cube text-xl"></i>
+                </div>
+                <h1 class="text-2xl font-bold text-blue-800">Problem</h1>
+            </div>
+            
+            <div class="mb-8 text-lg">
+                <p class="mb-3 text-gray-800 font-medium">
+                    Consider the triangular prism below.
+                </p>
+
+                <!-- 3D Right-Angled Triangular Prism SVG -->
+                <div class="bg-gray-50 border border-gray-200 rounded-xl p-4 mb-5 flex justify-center">
+                    <svg viewBox="0 0 360 190" class="w-full max-w-[360px] h-auto select-none" role="img" aria-label="Right-angled triangular prism with triangle sides a, b, hypotenuse c, and prism depth d">
+                        <!-- Slanted Rectangular Top Face (c by d) -->
+                        <polygon points="58,56 122,12 320,108 256,152" fill="#ffffff" stroke="#111827" stroke-width="1.6" stroke-linejoin="round"/>
+                        
+                        <!-- Shaded Blue Front Right-Angled Triangle Face (1/2 * a * b) -->
+                        <polygon points="58,56 58,152 256,152" fill="#00a2ff" stroke="#111827" stroke-width="1.6" stroke-linejoin="round"/>
+                        
+                        <!-- Right-Angle Square Marker at Bottom-Left Corner (58, 152) -->
+                        <path d="M 58 139 L 71 139 L 71 152" fill="none" stroke="#111827" stroke-width="1.5" stroke-linejoin="round"/>
+                        
+                        <!-- Side Length Labels (a, b, c, d) -->
+                        <text x="45" y="109" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="19" font-style="italic" fill="#111827">a</text>
+                        <text x="154" y="175" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="19" font-style="italic" fill="#111827">b</text>
+                        <text x="150" y="94" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="19" font-style="italic" fill="#111827">c</text>
+                        <text x="293" y="146" text-anchor="start" font-family="'Times New Roman', Georgia, serif" font-size="19" font-style="italic" fill="#111827">d</text>
+                    </svg>
+                </div>
+
+                <p class="mb-5 text-gray-800 font-medium">
+                    Which algebraic expression represents the <strong>total surface area</strong> of the triangular prism?
+                </p>
+                
+                <div class="grid grid-cols-1 gap-4" id="multiple-choice">
+                    <!-- Option A -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="A">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">A</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( \dfrac{1}{2}abd \)</span>
+                    </button>
+
+                    <!-- Option B -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="B">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">B</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( \dfrac{1}{2}ab + ad + bd + cd \)</span>
+                    </button>
+
+                    <!-- Option C -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="C">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">C</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( ab + ad + bd + cd \)</span>
+                    </button>
+
+                    <!-- Option D -->
+                    <button class="choice-btn p-4 border-2 border-gray-200 rounded-xl hover:bg-gray-50 text-left font-medium text-lg flex items-center" data-value="D">
+                        <div class="relative w-8 h-8 flex-shrink-0 mr-4">
+                            <span class="badge-circle absolute inset-0 rounded-full bg-gray-100 flex items-center justify-center font-bold text-gray-600 transition-colors duration-200">D</span>
+                        </div>
+                        <span class="flex-grow overflow-x-auto py-1 flex justify-center text-xl">\( 2ab + ad + bd + cd \)</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Worked Solution Section -->
+            <div id="solution-section" class="mt-auto hidden flex-col">
+                <div class="flex items-center mb-4 border-b pb-3">
+                    <div class="w-10 h-10 bg-green-100 rounded-full flex items-center justify-center mr-3 text-green-600">
+                        <i class="fas fa-list-ol text-xl"></i>
+                    </div>
+                    <h2 class="text-xl font-bold text-green-800">Worked Solution</h2>
+                </div>
+                
+                <div id="solution-steps" class="space-y-4 mb-6">
+                    <!-- Step 1: Area of the Two Triangular Ends -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-1">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 1: Find the combined area of the two triangular ends</p>
+                        <p class="text-gray-700 text-sm">A triangular prism has <strong>5 faces in total</strong>: <strong>2 triangular ends</strong> (front and back) and <strong>3 rectangular side faces</strong>. Each right-angled triangle has base \( b \) and perpendicular height \( a \):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm text-center font-medium overflow-x-auto space-y-2 text-sm">
+                            <div>\[ A_{\text{one triangle}} = \frac{1}{2} \times \text{base} \times \text{height} = \frac{1}{2}ab \]</div>
+                            <div class="text-blue-900 font-bold border-t pt-2 text-base">\[ A_{\text{two triangles}} = 2 \times \frac{1}{2}ab = ab \]</div>
+                        </div>
+                    </div>
+                    
+                    <!-- Step 2: Unfold the 2D Net & Find the Three Rectangular Faces -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-2">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 2: Unfold the prism net &amp; find the three rectangular faces</p>
+                        <p class="text-gray-700 text-sm mb-2">Unfolding the prism flat reveals three rectangles that all share depth \( d \), connected along the three edges \( a, b, \) and \( c \) of the triangle:</p>
+                        
+                        <!-- Colour-Coded Unfolded 2D Net SVG -->
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm">
+                            <svg viewBox="0 0 420 224" class="w-full max-w-[420px] mx-auto h-auto select-none" role="img" aria-label="Unfolded 2D net of the triangular prism showing 2 blue triangular ends (1/2 ab each) and 3 rectangular faces (ad, bd, cd)">
+                                <!-- Left Rectangle: Back Wall (a by d) -> x: 38..102 (w=64), y: 74..150 (h=76) -->
+                                <rect x="38" y="74" width="64" height="76" fill="#fef3c7" stroke="#d97706" stroke-width="1.6"/>
+                                <text x="70" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#92400e">Back wall</text>
+                                <text x="70" y="124" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="14" font-weight="bold" font-style="italic" fill="#78350f">ad</text>
+
+                                <!-- Middle Rectangle: Base Floor (b by d) -> x: 102..222 (w=120), y: 74..150 (h=76) -->
+                                <rect x="102" y="74" width="120" height="76" fill="#ecfdf5" stroke="#059669" stroke-width="1.6"/>
+                                <text x="162" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#065f46">Bottom base</text>
+                                <text x="162" y="124" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="14" font-weight="bold" font-style="italic" fill="#064e3b">bd</text>
+
+                                <!-- Right Rectangle: Slanted Ramp (c by d) -> x: 222..358 (w=136), y: 74..150 (h=76) -->
+                                <rect x="222" y="74" width="136" height="76" fill="#ede9fe" stroke="#7c3aed" stroke-width="1.6"/>
+                                <text x="290" y="108" text-anchor="middle" font-family="Inter, sans-serif" font-size="10" font-weight="700" fill="#5b21b6">Slanted top</text>
+                                <text x="290" y="124" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="14" font-weight="bold" font-style="italic" fill="#4c1d95">cd</text>
+
+                                <!-- Top Flap: Back Right-Angled Triangle (attached along top of bd) -->
+                                <polygon points="102,74 222,74 102,14" fill="#38bdf8" fill-opacity="0.35" stroke="#0284c7" stroke-width="1.6" stroke-linejoin="round"/>
+                                <path d="M 102 64 L 112 64 L 112 74" fill="none" stroke="#0369a1" stroke-width="1.2"/>
+                                <text x="137" y="57" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" fill="#0c4a6e">½ab</text>
+                                <text x="174" y="34" text-anchor="start" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0369a1">(Back triangle)</text>
+
+                                <!-- Bottom Flap: Front Right-Angled Triangle (attached along bottom of bd) -->
+                                <polygon points="102,150 222,150 102,210" fill="#00a2ff" fill-opacity="0.75" stroke="#0369a1" stroke-width="1.6" stroke-linejoin="round"/>
+                                <path d="M 102 160 L 112 160 L 112 150" fill="none" stroke="#0c4a6e" stroke-width="1.2"/>
+                                <text x="137" y="175" text-anchor="middle" font-family="Inter, sans-serif" font-size="10.5" font-weight="800" fill="#082f49">½ab</text>
+                                <text x="174" y="196" text-anchor="start" font-family="Inter, sans-serif" font-size="9.5" font-weight="700" fill="#0369a1">(Front triangle)</text>
+
+                                <!-- Dimension Labels around the Net -->
+                                <text x="27" y="116" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="14" font-style="italic" font-weight="bold" fill="#111827">d</text>
+                                <text x="369" y="116" text-anchor="start" font-family="'Times New Roman', Georgia, serif" font-size="14" font-style="italic" font-weight="bold" fill="#111827">d</text>
+                                <text x="70" y="67" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="13.5" font-style="italic" font-weight="bold" fill="#92400e">a</text>
+                                <text x="95" y="46" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="13.5" font-style="italic" font-weight="bold" fill="#0369a1">a</text>
+                                <text x="95" y="184" text-anchor="end" font-family="'Times New Roman', Georgia, serif" font-size="13.5" font-style="italic" font-weight="bold" fill="#0369a1">a</text>
+                                <text x="162" y="88" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="13" font-style="italic" font-weight="bold" fill="#065f46">b</text>
+                                <text x="290" y="67" text-anchor="middle" font-family="'Times New Roman', Georgia, serif" font-size="13.5" font-style="italic" font-weight="bold" fill="#5b21b6">c</text>
+                            </svg>
+                        </div>
+
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm font-medium overflow-x-auto text-center text-sm">
+                            \[ A_{\text{three rectangles}} = ad + bd + cd \]
+                        </div>
+                    </div>
+
+                    <!-- Step 3: Add All 5 Faces Together -->
+                    <div class="step-container step-hidden bg-gray-50 p-4 rounded-xl border border-gray-200 shadow-sm" id="step-3">
+                        <p class="font-bold text-gray-500 text-xs tracking-wider mb-2">Step 3: Add all five faces for Total Surface Area</p>
+                        <p class="text-gray-700 text-sm">Add the combined area of the two triangular ends (\( ab \)) and the three rectangular faces (\( ad + bd + cd \)):</p>
+                        <div class="bg-white p-3 rounded-lg border border-gray-100 my-2 shadow-sm overflow-x-auto text-center space-y-2">
+                            <div class="text-sm">\[ \text{TSA} = \underbrace{\frac{1}{2}ab + \frac{1}{2}ab}_{\text{2 triangles}} + \underbrace{ad + bd + cd}_{\text{3 rectangles}} \]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\[ \text{TSA} = ab + ad + bd + cd \]</div>
+                        </div>
+                        <p class="text-xs text-gray-500"><i class="fas fa-check-double text-blue-500 mr-1"></i><strong>Quick \( 3\text{–}4\text{–}5 \) Check (\( a = 3, b = 4, c = 5, d = 10 \)):</strong> Two triangles \( = 2 \times \frac{1}{2}(3)(4) = 12 \); three rectangles \( = 30 + 40 + 50 = 120 \); total \( = 132 \). Formula gives \( (3)(4) + 30 + 40 + 50 = 132 \;\checkmark \).</p>
+                        <p class="mt-3 text-sm font-semibold text-gray-600"><i class="fas fa-check text-green-600 mr-1"></i> Therefore, <strong>Option C</strong> is the correct choice.</p>
+                    </div>
+                </div>
+
+                <div class="flex justify-start">
+                    <button id="next-step-btn" class="bg-blue-600 hover:bg-blue-700 text-white font-bold py-2.5 px-6 rounded-lg transition shadow-md focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
+                        Walkthrough Solution Steps
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- RIGHT COLUMN: Error Analysis Feedback -->
+        <div class="bg-white rounded-2xl shadow-lg flex flex-col h-full border border-gray-200 overflow-hidden relative">
+            <div class="bg-slate-800 text-white p-5 flex items-center justify-between">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 bg-slate-700 rounded-full flex items-center justify-center mr-3">
+                        <i class="fas fa-microscope text-xl text-blue-300"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-xl leading-tight">Error Analysis</h3>
+                        <p class="text-slate-300 text-sm mt-0.5">Misconception Feedback</p>
+                    </div>
+                </div>
+            </div>
+
+            <div id="feedback-container" class="flex-1 p-6 bg-slate-50 flex flex-col relative overflow-y-auto min-h-[400px]">
+                <div id="empty-state" class="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-8 text-center">
+                    <i class="fas fa-hand-pointer text-4xl mb-4 text-gray-300"></i>
+                    <p class="text-lg font-medium text-gray-500">Select an answer on the left</p>
+                    <p class="text-sm mt-2">Explore Options A–D to uncover common prism surface-area traps—such as using the volume formula, forgetting the hidden back triangle, or dropping the \( \frac{1}{2} \) in the triangle area formula.</p>
+                </div>
+
+                <div id="feedback-content" class="hidden h-full flex flex-col fade-in">
+                    <div id="feedback-title" class="px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider"></div>
+                    <div id="feedback-body" class="text-gray-700 space-y-4 flex-grow text-lg"></div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // Note: Backslashes are doubled inside JS template literals so MathJax receives valid LaTeX in the DOM.
+        const feedbackData = {
+            'A': {
+                isCorrect: false,
+                title: 'If you chose A...',
+                theme: 'red',
+                body: `
+                    <p class="mb-4 text-base">You multiplied the triangular cross-section area \\( \\left(\\frac{1}{2}ab\\right) \\) by the prism depth \\( d \\)—which gives the <strong>volume</strong> of the prism rather than its <strong>total surface area</strong>.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-red-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-red-400"></div>
+                        <p class="font-bold text-red-800 mb-2">Misconception: Confusing Volume (\\( V = Ah \\)) with Total Surface Area</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Compare what the two measurements calculate:</p>
+                            <div class="text-center font-medium bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\text{Volume (3D space inside): } V = Ah = \\left(\\frac{1}{2}ab\\right)d = \\frac{1}{2}abd \\]
+                            </div>
+                            <p><strong>Total surface area</strong> adds up the 2D areas of all <strong>5 outer faces</strong> (2 triangles + 3 rectangles):</p>
+                            <div class="text-center font-bold text-red-800 bg-red-50 py-2 px-3 rounded border border-red-100">
+                                \\[ \\text{TSA (2D outer skin)} = ab + ad + bd + cd \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-red-50 rounded-lg border border-red-100 text-sm text-red-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Dimensional Check:</strong> Notice that \\( \\frac{1}{2}abd \\) multiplies <strong>three</strong> lengths together (e.g. \\( \\text{cm} \\times \\text{cm} \\times \\text{cm} = \\text{cm}^3 \\), cubic units for volume), whereas every term in surface area multiplies <strong>two</strong> lengths (\\( ab, ad, bd, cd \\implies \\text{cm}^2 \\), square units for area).
+                        </div>
+                    </div>
+                `
+            },
+            'B': {
+                isCorrect: false,
+                title: 'If you chose B...',
+                theme: 'orange',
+                body: `
+                    <p class="mb-4 text-base">You found all three rectangular faces (\\( ad + bd + cd \\)) accurately, <strong>but you only included one triangular face (\\( \\frac{1}{2}ab \\)) instead of both triangular ends</strong>.</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-orange-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-orange-400"></div>
+                        <p class="font-bold text-orange-800 mb-2">Misconception: Counting Only the Visible Blue Front Triangle (4 Faces Instead of 5)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Because only the front right-angled triangle is shaded blue in the 3D drawing, it is very easy to forget the identical hidden triangle at the back of the prism:</p>
+                            <div class="text-center text-xs font-medium bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\text{Front triangle} + \\text{Back triangle} = \\frac{1}{2}ab + \\frac{1}{2}ab = ab \\quad \\left(\\text{NOT } \\frac{1}{2}ab\\right) \\]
+                            </div>
+                            <p>Adding both triangular ends to the three rectangles gives all 5 faces:</p>
+                            <div class="text-center font-bold text-orange-800 bg-orange-50 py-2 px-3 rounded border border-orange-100">
+                                \\[ \\text{TSA} = ab + ad + bd + cd \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-orange-50 rounded-lg border border-orange-100 text-sm text-orange-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Face-Count Habit:</strong> Before writing any algebra for a prism, count the total number of faces first. A triangular prism has <strong>5 faces</strong> (2 ends + 3 sides), so make sure all 5 faces are accounted for.
+                        </div>
+                    </div>
+                `
+            },
+            'C': {
+                isCorrect: true,
+                title: 'Excellent Work!',
+                theme: 'green',
+                body: `
+                    <div class="text-center py-5">
+                        <div class="w-20 h-20 bg-green-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <i class="fas fa-check text-4xl text-green-500"></i>
+                        </div>
+                        <h4 class="text-2xl font-bold text-green-700 mb-2">Correct!</h4>
+                        <p class="text-gray-600 mb-4 text-left text-base">You accounted for all <strong>5 faces</strong> of the triangular prism—doubling the \\( \\frac{1}{2}ab \\) triangle area for the front and back ends, and adding each of the three distinct rectangular sides:</p>
+                        <div class="bg-gray-50 p-4 rounded-lg border border-gray-200 mb-6 font-medium text-sm sm:text-base space-y-2">
+                            <div>\\[ \\text{2 triangular ends: } 2 \\times \\frac{1}{2}ab = ab \\]</div>
+                            <div>\\[ \\text{3 rectangular sides: } ad + bd + cd \\]</div>
+                            <div class="text-green-700 font-bold text-xl border-t pt-2">\\[ \\text{TSA} = ab + ad + bd + cd \\]</div>
+                        </div>
+                        <p class="text-sm bg-blue-50 text-blue-800 p-4 rounded-lg border border-blue-200 text-left">
+                            <i class="fas fa-info-circle mr-1"></i> Explore Options A, B, and D on the left to review the volume-vs-area trap, the missing-back-face slip, and the missing-\\( \\frac{1}{2} \\) triangle trap.
+                        </p>
+                    </div>
+                `
+            },
+            'D': {
+                isCorrect: false,
+                title: 'If you chose D...',
+                theme: 'purple',
+                body: `
+                    <p class="mb-4 text-base">You remembered that there are <strong>two</strong> triangular ends (front and back) and three rectangular sides, <strong>but you forgot the \\( \\frac{1}{2} \\) in the area of a triangle formula</strong>!</p>
+                    
+                    <div class="bg-white p-5 rounded-xl border-2 border-purple-100 shadow-sm relative overflow-hidden">
+                        <div class="absolute top-0 left-0 w-1 h-full bg-purple-400"></div>
+                        <p class="font-bold text-purple-800 mb-2">Misconception: Treating Each Triangle as \\( ab \\) Instead of \\( \\frac{1}{2}ab \\)</p>
+                        <div class="overflow-x-auto space-y-3 text-sm text-gray-700">
+                            <p>Look at how \\( 2ab \\) appears when the factor of \\( \\frac{1}{2} \\) is left out:</p>
+                            <div class="text-center font-medium bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ \\text{Incorrect: } 2 \\times (ab) = 2ab \\quad (\\text{area of TWO full rectangles}) \\]
+                            </div>
+                            <p>A right-angled triangle with legs \\( a \\) and \\( b \\) is <strong>half</strong> of an \\( a \\times b \\) rectangle, so two identical right-angled triangles fit together to form <strong>one</strong> \\( a \\times b \\) rectangle:</p>
+                            <div class="text-center font-bold text-purple-800 bg-purple-50 py-2 px-3 rounded border border-purple-100">
+                                \\[ 2 \\times \\left(\\frac{1}{2}ab\\right) = ab \\implies \\text{TSA} = ab + ad + bd + cd \\]
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 p-3 bg-purple-50 rounded-lg border border-purple-100 text-sm text-purple-800">
+                            <i class="fas fa-exclamation-triangle mr-1"></i> <strong>Visual Shortcut:</strong> Imagine sliding the back right-angled triangle forward and rotating it to sit against the hypotenuse of the front blue triangle—together, the two triangles make a single rectangle of area \\( a \\times b = ab \\).
+                        </div>
+                    </div>
+                `
+            }
+        };
+
+        let currentStep = 0;
+        const totalSteps = 3;
+        let hasStartedSolution = false;
+
+        const choiceBtns = document.querySelectorAll('.choice-btn');
+        const emptyState = document.getElementById('empty-state');
+        const feedbackContent = document.getElementById('feedback-content');
+        const feedbackTitle = document.getElementById('feedback-title');
+        const feedbackBody = document.getElementById('feedback-body');
+        
+        const solutionSection = document.getElementById('solution-section');
+        const nextStepBtn = document.getElementById('next-step-btn');
+
+        choiceBtns.forEach(btn => {
+            btn.addEventListener('click', function() {
+                const selectedValue = this.getAttribute('data-value');
+                const data = feedbackData[selectedValue];
+
+                // Reset all buttons
+                choiceBtns.forEach(b => {
+                    b.classList.remove('correct-answer', 'incorrect-answer', 'border-blue-500', 'ring-2', 'ring-offset-2', 'ring-green-300', 'ring-red-300');
+                    b.classList.add('border-gray-200');
+                    const circle = b.querySelector('.badge-circle');
+                    circle.classList.remove('bg-green-500', 'text-white', 'bg-red-500');
+                    circle.classList.add('bg-gray-100', 'text-gray-600');
+                });
+                
+                // Highlight selected button
+                this.classList.remove('border-gray-200');
+                const badge = this.querySelector('.badge-circle');
+                badge.classList.remove('bg-gray-100', 'text-gray-600');
+                
+                if (data.isCorrect) {
+                    this.classList.add('correct-answer', 'ring-2', 'ring-offset-2', 'ring-green-300');
+                    badge.classList.add('bg-green-500', 'text-white');
+                } else {
+                    this.classList.add('incorrect-answer', 'ring-2', 'ring-offset-2', 'ring-red-300');
+                    badge.classList.add('bg-red-500', 'text-white');
+                }
+
+                // Show solution section
+                if (!hasStartedSolution) {
+                    solutionSection.classList.remove('hidden');
+                    solutionSection.classList.add('flex', 'fade-in');
+                    hasStartedSolution = true;
+                }
+
+                // Show feedback
+                emptyState.classList.add('hidden');
+                feedbackContent.classList.remove('fade-in');
+                void feedbackContent.offsetWidth; // Trigger reflow
+                feedbackContent.classList.add('fade-in');
+                feedbackContent.classList.remove('hidden');
+
+                feedbackTitle.textContent = data.title;
+                feedbackBody.innerHTML = data.body;
+
+                // Style feedback title based on theme
+                feedbackTitle.className = 'px-4 py-2 rounded-lg font-bold mb-5 w-max text-sm uppercase tracking-wider';
+                if (data.theme === 'red') feedbackTitle.classList.add('bg-red-100', 'text-red-800');
+                if (data.theme === 'orange') feedbackTitle.classList.add('bg-orange-100', 'text-orange-800');
+                if (data.theme === 'purple') feedbackTitle.classList.add('bg-purple-100', 'text-purple-800');
+                if (data.theme === 'green') feedbackTitle.classList.add('bg-green-100', 'text-green-800');
+
+                // Re-trigger MathJax to process the newly injected HTML content
+                if (window.MathJax) {
+                    MathJax.typesetPromise([feedbackBody]).catch((err) => console.log('MathJax error: ', err));
+                }
+            });
+        });
+
+        // Step-by-step solution logic
+        nextStepBtn.addEventListener('click', () => {
+            if (currentStep < totalSteps) {
+                currentStep++;
+                const stepEl = document.getElementById(`step-${currentStep}`);
+                stepEl.classList.remove('step-hidden');
+                stepEl.classList.add('step-visible');
+                
+                stepEl.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+                
+                // Re-trigger MathJax just in case
+                if (window.MathJax) {
+                    MathJax.typesetPromise([stepEl]);
+                }
+                
+                if (currentStep === totalSteps) {
+                    nextStepBtn.classList.add('hidden');
+                } else {
+                    nextStepBtn.innerText = `Show Step ${currentStep + 1}`;
+                }
+            }
+        });
+    </script>
+</body>
+</html>
